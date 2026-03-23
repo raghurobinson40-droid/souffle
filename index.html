@@ -1,0 +1,4467 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Soufflé | A Sweet Indulgence</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Playfair+Display:ital,wght@0,400;0,600;0,700;0,900;1,400;1,700&family=DM+Sans:wght@300;400;500;600&family=Dancing+Script:wght@600;700&display=swap"
+      rel="stylesheet"
+    />
+
+    <script>
+      const GOOGLE_MAPS_API_KEY = "AIzaSyDEsL3Nl45lpuZo0rz-GPYfQzgqZp0RYi8";
+      const API_READY = GOOGLE_MAPS_API_KEY !== "YOUR_GOOGLE_MAPS_API_KEY";
+      if (API_READY) {
+        window.onGoogleMapsReady = function () {
+          console.log("✅ Google Maps API loaded!");
+          initGoogleMap();
+          initPlacesAutocomplete();
+          document.getElementById("map-status-text").textContent =
+            "Google Maps — Ready ✅";
+          const ph = document.getElementById("map-placeholder");
+          if (ph) ph.style.display = "none";
+        };
+        const s = document.createElement("script");
+        s.src = `https://maps.googleapis.com/maps/api/js?key=${GOOGLE_MAPS_API_KEY}&libraries=places&callback=onGoogleMapsReady&loading=async`;
+        s.async = true;
+        document.head.appendChild(s);
+      }
+    </script>
+    <style>
+      :root {
+        --navy: #0f1b3d;
+        --navy-mid: #1a2d5a;
+        --navy-light: #243570;
+        --navy-pale: #e8ecf5;
+        --gold: #c9a84c;
+        --gold-bright: #e4c46a;
+        --gold-light: #f2e0a8;
+        --gold-pale: #faf5e4;
+        --gold-dark: #8a6820;
+        --rose: var(--gold);
+        --rose-light: var(--gold-light);
+        --rose-pale: var(--gold-pale);
+        --cream: #f8f5ee;
+        --cream-dark: #ede8d8;
+        --cocoa: var(--navy);
+        --cocoa-light: var(--navy-mid);
+        --white: #ffffff;
+        --text: #0f1b3d;
+        --text-mid: #2e3f6e;
+        --text-light: #6a7aaa;
+        --shadow-rose: rgba(201, 168, 76, 0.22);
+        --shadow-cocoa: rgba(15, 27, 61, 0.15);
+        --green: #25d366;
+      }
+      *,
+      *::before,
+      *::after {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+      }
+      html {
+        scroll-behavior: smooth;
+      }
+      body {
+        font-family: "DM Sans", sans-serif;
+        background: var(--cream);
+        color: var(--text);
+        overflow-x: hidden;
+      }
+      #loader {
+        position: fixed;
+        inset: 0;
+        z-index: 9999;
+        background: #000000;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 2rem;
+        transition: opacity 0.8s, visibility 0.8s;
+      }
+      #loader.hidden {
+        opacity: 0;
+        visibility: hidden;
+      }
+      .loader-logo {
+        width: min(360px, 82vw);
+        animation: logoFadeIn 1.2s ease both;
+        mix-blend-mode: normal;
+        image-rendering: crisp-edges;
+      }
+      @keyframes logoFadeIn {
+        from {
+          opacity: 0;
+          transform: scale(0.9);
+        }
+        to {
+          opacity: 1;
+          transform: scale(1);
+        }
+      }
+      .loader-bar {
+        width: min(240px, 62vw);
+        height: 3px;
+        background: rgba(201, 168, 76, 0.15);
+        border-radius: 99px;
+        overflow: hidden;
+      }
+      .loader-fill {
+        height: 100%;
+        background: linear-gradient(
+          90deg,
+          #8a6820 0%,
+          #e4c46a 50%,
+          #c9a84c 100%
+        );
+        border-radius: 99px;
+        animation: loadFill 2s ease forwards;
+      }
+      @keyframes loadFill {
+        from {
+          width: 0;
+        }
+        to {
+          width: 100%;
+        }
+      }
+      .loader-text {
+        font-family: "Cormorant Garamond", "Dancing Script", cursive;
+        color: rgba(201, 168, 76, 0.6);
+        font-size: 1rem;
+        font-style: italic;
+        letter-spacing: 0.15em;
+        animation: logoFadeIn 1s 0.3s ease both;
+      }
+      nav {
+        position: fixed;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 100;
+        background: rgba(15, 27, 61, 0.96);
+        backdrop-filter: blur(22px);
+        -webkit-backdrop-filter: blur(22px);
+        border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+        transition: box-shadow 0.3s;
+      }
+      nav.scrolled {
+        box-shadow: 0 4px 30px rgba(15, 27, 61, 0.5);
+      }
+      .nav-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 0 2rem;
+        height: 70px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+      .logo {
+        font-family: "Cormorant Garamond", "Dancing Script", cursive;
+        font-size: 1.9rem;
+        color: var(--gold-bright);
+        text-decoration: none;
+        letter-spacing: 0.04em;
+        transition: transform 0.3s;
+        font-style: italic;
+        font-weight: 600;
+      }
+      .logo:hover {
+        transform: scale(1.05);
+      }
+      .nav-links {
+        display: flex;
+        gap: 2.2rem;
+        list-style: none;
+      }
+      .nav-links a {
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.8);
+        font-weight: 500;
+        font-size: 0.95rem;
+        position: relative;
+        padding-bottom: 4px;
+        transition: color 0.2s;
+      }
+      .nav-links a::after {
+        content: "";
+        position: absolute;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        height: 2px;
+        background: var(--gold-bright);
+        border-radius: 99px;
+        transform: scaleX(0);
+        transition: transform 0.3s;
+      }
+      .nav-links a:hover {
+        color: var(--gold-bright);
+      }
+      .nav-links a:hover::after {
+        transform: scaleX(1);
+      }
+      .nav-links a.active {
+        color: var(--gold-bright);
+      }
+      .nav-links a.active::after {
+        transform: scaleX(1);
+      }
+      .nav-actions {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+      }
+      .cart-btn {
+        position: relative;
+        background: none;
+        border: none;
+        cursor: pointer;
+        font-size: 1.5rem;
+        transition: transform 0.2s;
+      }
+      .cart-btn:hover {
+        transform: scale(1.1);
+      }
+      .cart-count {
+        position: absolute;
+        top: -6px;
+        right: -8px;
+        background: var(--rose);
+        color: white;
+        border-radius: 50%;
+        width: 20px;
+        height: 20px;
+        font-size: 0.7rem;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-family: "DM Sans", sans-serif;
+        opacity: 0;
+        transform: scale(0);
+        transition: opacity 0.3s, transform 0.3s;
+      }
+      .cart-count.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+      .hamburger {
+        display: none;
+        background: none;
+        border: none;
+        cursor: pointer;
+        flex-direction: column;
+        gap: 5px;
+        padding: 4px;
+      }
+      .hamburger span {
+        display: block;
+        width: 24px;
+        height: 2px;
+        background: var(--gold-bright);
+        border-radius: 99px;
+        transition: transform 0.3s, opacity 0.3s;
+      }
+      .hamburger.open span:nth-child(1) {
+        transform: translateY(7px) rotate(45deg);
+      }
+      .hamburger.open span:nth-child(2) {
+        opacity: 0;
+      }
+      .hamburger.open span:nth-child(3) {
+        transform: translateY(-7px) rotate(-45deg);
+      }
+      .mobile-nav {
+        display: none;
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        background: rgba(15, 27, 61, 0.98);
+        backdrop-filter: blur(20px);
+        padding: 1.5rem 2rem 2rem;
+        flex-direction: column;
+        gap: 1.2rem;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+        z-index: 99;
+        transform: translateY(-20px);
+        opacity: 0;
+        transition: transform 0.3s, opacity 0.3s;
+      }
+      .mobile-nav.open {
+        display: flex;
+        transform: translateY(0);
+        opacity: 1;
+      }
+      .mobile-nav a {
+        text-decoration: none;
+        color: rgba(255, 255, 255, 0.85);
+        font-size: 1.1rem;
+        font-weight: 500;
+        padding: 0.5rem 0;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+      }
+      .page {
+        display: none;
+        min-height: 100vh;
+        padding-top: 70px;
+      }
+      .page.active {
+        display: block;
+      }
+      .hero {
+        min-height: calc(100vh - 70px);
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        align-items: center;
+        gap: 3rem;
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 4rem 2rem 2rem;
+      }
+      .hero-text {
+        animation: fadeUp 0.8s 0.2s both;
+      }
+      @keyframes fadeUp {
+        from {
+          opacity: 0;
+          transform: translateY(30px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+      .hero-tag {
+        display: inline-block;
+        background: var(--navy);
+        color: var(--gold-bright);
+        padding: 0.35rem 1rem;
+        border-radius: 99px;
+        font-size: 0.82rem;
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 1.2rem;
+        border: 1px solid rgba(201, 168, 76, 0.3);
+      }
+      .hero h1 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: clamp(2.8rem, 5vw, 4.5rem);
+        line-height: 1.1;
+        color: var(--navy);
+        margin-bottom: 1.4rem;
+      }
+      .hero h1 em {
+        font-style: italic;
+        color: var(--rose);
+        display: block;
+      }
+      .hero p {
+        color: var(--text-mid);
+        font-size: 1.1rem;
+        line-height: 1.7;
+        max-width: 440px;
+        margin-bottom: 2.2rem;
+      }
+      .btn-group {
+        display: flex;
+        gap: 1rem;
+        flex-wrap: wrap;
+      }
+      .btn-primary {
+        background: var(--rose);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.9rem 2.2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 6px 24px var(--shadow-rose);
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-primary:hover {
+        transform: translateY(-2px) scale(1.02);
+        box-shadow: 0 10px 32px var(--shadow-rose);
+      }
+      .btn-primary:active {
+        transform: scale(0.97);
+      }
+      .btn-secondary {
+        background: var(--cream-dark);
+        color: var(--cocoa);
+        border: none;
+        border-radius: 99px;
+        padding: 0.9rem 2.2rem;
+        font-size: 1rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, background 0.2s;
+        text-decoration: none;
+        display: inline-block;
+      }
+      .btn-secondary:hover {
+        transform: translateY(-2px);
+        background: var(--gold-light);
+      }
+      .hero-visual {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        animation: fadeUp 0.8s 0.4s both;
+      }
+      .hero-img-wrap {
+        position: relative;
+        width: 100%;
+        max-width: 500px;
+      }
+      .hero-img-wrap::before {
+        content: "";
+        position: absolute;
+        inset: -20px;
+        background: radial-gradient(
+          ellipse,
+          var(--rose-light) 0%,
+          transparent 70%
+        );
+        border-radius: 60% 40% 50% 50% / 50% 60% 40% 60%;
+        z-index: 0;
+        opacity: 0.5;
+        animation: morphBlob 8s ease-in-out infinite alternate;
+      }
+      @keyframes morphBlob {
+        from {
+          border-radius: 60% 40% 50% 50% / 50% 60% 40% 60%;
+        }
+        to {
+          border-radius: 40% 60% 60% 40% / 60% 40% 60% 40%;
+        }
+      }
+      .hero-img-wrap img {
+        width: 100%;
+        border-radius: 40% 60% 55% 45% / 55% 45% 60% 40%;
+        position: relative;
+        z-index: 1;
+        object-fit: cover;
+        aspect-ratio: 1;
+        transform: rotate(-3deg);
+        transition: transform 0.6s ease;
+        box-shadow: 0 20px 60px var(--shadow-cocoa);
+      }
+      .hero-img-wrap:hover img {
+        transform: rotate(0deg) scale(1.02);
+      }
+      .hero-badge {
+        position: absolute;
+        bottom: 20px;
+        left: -20px;
+        background: var(--navy);
+        border-radius: 1.2rem;
+        padding: 0.8rem 1.2rem;
+        z-index: 2;
+        box-shadow: 0 8px 30px rgba(15, 27, 61, 0.3);
+        border: 1px solid rgba(201, 168, 76, 0.3);
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        animation: float 3s ease-in-out infinite;
+      }
+      @keyframes float {
+        0%,
+        100% {
+          transform: translateY(0);
+        }
+        50% {
+          transform: translateY(-8px);
+        }
+      }
+      .hero-badge-icon {
+        font-size: 1.6rem;
+      }
+      .hero-badge-text {
+        font-size: 0.8rem;
+        color: rgba(255, 255, 255, 0.75);
+      }
+      .hero-badge-text strong {
+        display: block;
+        color: var(--gold-bright);
+        font-size: 1rem;
+      }
+      .hero-star {
+        position: absolute;
+        top: 10px;
+        right: -10px;
+        background: linear-gradient(
+          135deg,
+          var(--gold) 0%,
+          var(--gold-bright) 100%
+        );
+        color: var(--navy);
+        border-radius: 50%;
+        width: 60px;
+        height: 60px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        font-size: 0.65rem;
+        font-weight: 800;
+        text-align: center;
+        line-height: 1.2;
+        z-index: 2;
+        box-shadow: 0 4px 20px rgba(201, 168, 76, 0.5);
+        animation: spin-slow 12s linear infinite;
+      }
+      @keyframes spin-slow {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .hero-star span {
+        animation: spin-slow-rev 12s linear infinite;
+      }
+      @keyframes spin-slow-rev {
+        to {
+          transform: rotate(-360deg);
+        }
+      }
+      .stats-row {
+        display: flex;
+        gap: 2rem;
+        flex-wrap: wrap;
+        margin-top: 2.5rem;
+      }
+      .stat {
+        display: flex;
+        flex-direction: column;
+      }
+      .stat-num {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 2.2rem;
+        color: var(--gold-dark);
+        font-weight: 700;
+      }
+      .stat-label {
+        font-size: 0.82rem;
+        color: var(--text-light);
+      }
+      .section {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 5rem 2rem;
+      }
+      .section-label {
+        text-align: center;
+        color: var(--gold-dark);
+        font-size: 0.8rem;
+        font-weight: 600;
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        margin-bottom: 0.8rem;
+      }
+      .section-title {
+        text-align: center;
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: clamp(2rem, 4vw, 3rem);
+        color: var(--cocoa);
+        margin-bottom: 3rem;
+      }
+      .section-title em {
+        font-style: italic;
+        color: var(--gold-dark);
+      }
+      .cats {
+        display: flex;
+        gap: 0.8rem;
+        justify-content: center;
+        flex-wrap: wrap;
+        margin-bottom: 3rem;
+      }
+      .cat-chip {
+        padding: 0.55rem 1.3rem;
+        border-radius: 99px;
+        border: 1.5px solid rgba(201, 168, 76, 0.3);
+        background: transparent;
+        color: var(--navy);
+        font-size: 0.9rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .cat-chip:hover,
+      .cat-chip.active {
+        background: var(--navy);
+        color: var(--gold-bright);
+        border-color: var(--navy);
+        transform: translateY(-2px);
+        box-shadow: 0 4px 16px var(--shadow-cocoa);
+      }
+      .product-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 2rem;
+      }
+      .product-card {
+        background: white;
+        border-radius: 1.5rem;
+        overflow: hidden;
+        position: relative;
+        transition: transform 0.35s, box-shadow 0.35s;
+        cursor: pointer;
+        box-shadow: 0 2px 16px rgba(15, 27, 61, 0.08);
+        border: 1px solid rgba(201, 168, 76, 0.08);
+      }
+      .product-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 16px 48px rgba(15, 27, 61, 0.14);
+      }
+      .product-card.hidden {
+        display: none;
+      }
+      .card-img-wrap {
+        position: relative;
+        overflow: hidden;
+        height: 220px;
+      }
+      .card-img-wrap img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.6s ease;
+      }
+      .product-card:hover .card-img-wrap img {
+        transform: scale(1.08);
+      }
+      .card-price {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: var(--navy);
+        color: var(--gold-bright);
+        padding: 0.3rem 0.9rem;
+        border-radius: 99px;
+        font-weight: 700;
+        font-size: 0.92rem;
+      }
+      .card-wishlist {
+        position: absolute;
+        top: 12px;
+        left: 12px;
+        background: white;
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        font-size: 1.1rem;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        transition: transform 0.2s;
+      }
+      .card-wishlist:hover {
+        transform: scale(1.15);
+      }
+      .card-wishlist.liked {
+        color: var(--gold);
+      }
+      .card-body {
+        padding: 1.4rem;
+      }
+      .card-category {
+        font-size: 0.75rem;
+        color: var(--gold-dark);
+        font-weight: 600;
+        letter-spacing: 0.1em;
+        text-transform: uppercase;
+        margin-bottom: 0.4rem;
+      }
+      .card-name {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 1.35rem;
+        color: var(--navy);
+        margin-bottom: 0.4rem;
+        font-style: italic;
+      }
+      .card-desc {
+        font-size: 0.88rem;
+        color: var(--text-light);
+        line-height: 1.5;
+        margin-bottom: 1rem;
+      }
+      .card-stars {
+        color: var(--gold);
+        font-size: 0.8rem;
+        margin-bottom: 1rem;
+      }
+      .card-stars span {
+        color: var(--text-light);
+        font-size: 0.8rem;
+      }
+      .card-actions {
+        display: flex;
+        gap: 0.7rem;
+      }
+      .add-cart-btn {
+        flex: 1;
+        background: var(--rose);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.7rem;
+        font-weight: 600;
+        font-size: 0.9rem;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, background 0.2s;
+      }
+      .add-cart-btn:hover {
+        transform: scale(1.02);
+        background: var(--navy-mid);
+      }
+      .add-cart-btn:active {
+        transform: scale(0.96);
+      }
+      .order-now-btn {
+        background: var(--green);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.7rem 1rem;
+        font-size: 1.1rem;
+        cursor: pointer;
+        transition: transform 0.2s;
+        flex-shrink: 0;
+      }
+      .order-now-btn:hover {
+        transform: scale(1.08);
+      }
+      .featured-strip {
+        background: linear-gradient(
+          135deg,
+          #080f20 0%,
+          #0f1b3d 60%,
+          #1a2d5a 100%
+        );
+        padding: 5rem 2rem;
+        margin: 0;
+        position: relative;
+        overflow: hidden;
+        border-top: 1px solid rgba(201, 168, 76, 0.15);
+        border-bottom: 1px solid rgba(201, 168, 76, 0.15);
+      }
+      .featured-strip::before {
+        content: "";
+        position: absolute;
+        top: -50%;
+        left: -20%;
+        right: -20%;
+        bottom: -50%;
+        background: radial-gradient(
+          ellipse at 30% 60%,
+          rgba(201, 168, 76, 0.12) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .featured-strip-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+      }
+      .featured-strip-text .section-label {
+        text-align: left;
+      }
+      .featured-strip-text .section-title {
+        text-align: left;
+        color: white;
+      }
+      .featured-strip-text p {
+        color: rgba(255, 255, 255, 0.75);
+        line-height: 1.7;
+        margin-bottom: 1.5rem;
+        font-size: 1.05rem;
+      }
+      .featured-img-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+      }
+      .featured-img-grid img {
+        width: 100%;
+        border-radius: 1rem;
+        object-fit: cover;
+        aspect-ratio: 1;
+        transition: transform 0.4s;
+      }
+      .featured-img-grid img:first-child {
+        margin-top: 2rem;
+      }
+      .featured-img-grid img:hover {
+        transform: scale(1.04) rotate(1deg);
+      }
+      .testimonials-section {
+        background: var(--gold-pale);
+        padding: 5rem 2rem;
+      }
+      .testimonials-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+      }
+      .testimonials-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+      .testi-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 1.8rem;
+        position: relative;
+        box-shadow: 0 4px 24px rgba(201, 168, 76, 0.15);
+        border: 1px solid rgba(201, 168, 76, 0.12);
+      }
+      .testi-card::before {
+        content: '"';
+        position: absolute;
+        top: 1rem;
+        right: 1.5rem;
+        font-family: "Playfair Display", serif;
+        font-size: 5rem;
+        color: var(--gold-light);
+        line-height: 1;
+      }
+      .testi-stars {
+        color: var(--gold);
+        font-size: 0.9rem;
+        margin-bottom: 1rem;
+      }
+      .testi-text {
+        color: var(--text-mid);
+        line-height: 1.65;
+        margin-bottom: 1.2rem;
+        font-size: 0.95rem;
+      }
+      .testi-author {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+      }
+      .testi-avatar {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid var(--gold-light);
+      }
+      .testi-name {
+        font-weight: 600;
+        color: var(--navy);
+        font-size: 0.9rem;
+      }
+      .testi-role {
+        font-size: 0.78rem;
+        color: var(--text-light);
+      }
+      .newsletter-section {
+        background: linear-gradient(135deg, #080f20 0%, #0f1b3d 100%);
+        padding: 5rem 2rem;
+        text-align: center;
+        position: relative;
+        overflow: hidden;
+      }
+      .newsletter-section::before,
+      .newsletter-section::after {
+        content: "";
+        position: absolute;
+        border-radius: 50%;
+        background: rgba(201, 168, 76, 0.06);
+      }
+      .newsletter-section::before {
+        width: 300px;
+        height: 300px;
+        top: -100px;
+        left: -80px;
+      }
+      .newsletter-section::after {
+        width: 250px;
+        height: 250px;
+        bottom: -80px;
+        right: -60px;
+      }
+      .newsletter-inner {
+        max-width: 540px;
+        margin: 0 auto;
+        position: relative;
+        z-index: 1;
+      }
+      .newsletter-inner h2 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 2.4rem;
+        color: var(--gold-bright);
+        margin-bottom: 1rem;
+        font-style: italic;
+      }
+      .newsletter-inner p {
+        color: rgba(255, 255, 255, 0.85);
+        margin-bottom: 2rem;
+        font-size: 1rem;
+      }
+      .newsletter-form {
+        display: flex;
+        gap: 0.8rem;
+      }
+      .newsletter-form input {
+        flex: 1;
+        padding: 0.9rem 1.4rem;
+        border-radius: 99px;
+        border: none;
+        font-size: 0.95rem;
+        outline: none;
+        font-family: "DM Sans", sans-serif;
+        background: rgba(255, 255, 255, 0.92);
+      }
+      .newsletter-form button {
+        background: var(--gold);
+        color: var(--navy);
+        border: none;
+        border-radius: 99px;
+        padding: 0.9rem 1.8rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, background 0.2s;
+        white-space: nowrap;
+      }
+      .newsletter-form button:hover {
+        transform: scale(1.04);
+        background: var(--gold-bright);
+      }
+      .menu-header {
+        background: linear-gradient(
+          135deg,
+          var(--navy) 0%,
+          var(--navy-mid) 100%
+        );
+        padding: 4rem 2rem 3rem;
+        text-align: center;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+      }
+      .menu-header h1 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: clamp(2.5rem, 5vw, 3.5rem);
+        color: var(--gold-bright);
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        font-style: italic;
+      }
+      .menu-search-bar {
+        max-width: 420px;
+        margin: 1.5rem auto 0;
+        position: relative;
+      }
+      .menu-search-bar input {
+        width: 100%;
+        padding: 0.9rem 1.4rem 0.9rem 3rem;
+        border-radius: 99px;
+        border: 1.5px solid var(--rose-light);
+        font-size: 0.95rem;
+        outline: none;
+        font-family: "DM Sans", sans-serif;
+        background: white;
+        transition: border-color 0.2s, box-shadow 0.2s;
+      }
+      .menu-search-bar input:focus {
+        border-color: var(--rose);
+        box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.15);
+      }
+      .menu-search-bar .search-icon {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        font-size: 1.1rem;
+        pointer-events: none;
+      }
+      .menu-body {
+        max-width: 1280px;
+        margin: 0 auto;
+        padding: 3rem 2rem 5rem;
+      }
+      .menu-filters {
+        display: flex;
+        gap: 0.8rem;
+        flex-wrap: wrap;
+        margin-bottom: 2.5rem;
+      }
+      .filter-chip {
+        padding: 0.5rem 1.2rem;
+        border-radius: 99px;
+        border: 1.5px solid rgba(201, 168, 76, 0.3);
+        background: white;
+        color: var(--navy);
+        font-size: 0.88rem;
+        font-weight: 500;
+        cursor: pointer;
+        transition: all 0.2s;
+        font-family: "DM Sans", sans-serif;
+      }
+      .filter-chip:hover,
+      .filter-chip.active {
+        background: var(--navy);
+        color: var(--gold-bright);
+        border-color: var(--navy);
+      }
+      .menu-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+        gap: 1.8rem;
+      }
+      .no-results {
+        text-align: center;
+        padding: 4rem;
+        color: var(--text-light);
+        font-size: 1.1rem;
+        grid-column: 1 / -1;
+      }
+      .cart-page-inner {
+        max-width: 900px;
+        margin: 0 auto;
+        padding: 3rem 2rem 5rem;
+      }
+      .cart-page-title {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 2.4rem;
+        color: var(--navy);
+        margin-bottom: 0.5rem;
+        font-style: italic;
+      }
+      .cart-page-sub {
+        color: var(--text-light);
+        margin-bottom: 2.5rem;
+      }
+      .cart-empty-msg {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: var(--text-light);
+      }
+      .cart-empty-msg .empty-icon {
+        font-size: 4rem;
+        margin-bottom: 1rem;
+      }
+      .cart-empty-msg p {
+        font-size: 1.1rem;
+        margin-bottom: 1.5rem;
+      }
+      .cart-items-list {
+        display: flex;
+        flex-direction: column;
+        gap: 1.2rem;
+        margin-bottom: 2rem;
+      }
+      .cart-item {
+        background: white;
+        border-radius: 1.2rem;
+        padding: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 1.2rem;
+        box-shadow: 0 2px 12px var(--shadow-cocoa);
+        animation: fadeUp 0.3s ease;
+      }
+      .cart-item img {
+        width: 80px;
+        height: 80px;
+        border-radius: 0.9rem;
+        object-fit: cover;
+        flex-shrink: 0;
+      }
+      .cart-item-info {
+        flex: 1;
+      }
+      .cart-item-name {
+        font-family: "Playfair Display", serif;
+        font-size: 1.1rem;
+        color: var(--cocoa);
+        margin-bottom: 0.2rem;
+      }
+      .cart-item-price {
+        color: var(--rose);
+        font-weight: 600;
+      }
+      .cart-item-qty {
+        display: flex;
+        align-items: center;
+        gap: 0.6rem;
+        margin-top: 0.5rem;
+      }
+      .qty-btn {
+        background: var(--cream-dark);
+        border: none;
+        border-radius: 50%;
+        width: 28px;
+        height: 28px;
+        font-size: 1rem;
+        cursor: pointer;
+        transition: background 0.2s;
+        font-weight: 700;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      .qty-btn:hover {
+        background: var(--rose-light);
+      }
+      .qty-num {
+        font-weight: 700;
+        color: var(--cocoa);
+        min-width: 24px;
+        text-align: center;
+      }
+      .cart-item-remove {
+        background: none;
+        border: none;
+        color: var(--text-light);
+        cursor: pointer;
+        font-size: 1.2rem;
+        transition: color 0.2s, transform 0.2s;
+        flex-shrink: 0;
+      }
+      .cart-item-remove:hover {
+        color: #c0392b;
+        transform: scale(1.1);
+      }
+      .cart-summary {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        box-shadow: 0 4px 24px var(--shadow-cocoa);
+      }
+      .summary-row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding: 0.6rem 0;
+        color: var(--text-mid);
+        font-size: 0.95rem;
+      }
+      .summary-row.total {
+        border-top: 1px dashed var(--rose-light);
+        margin-top: 0.5rem;
+        padding-top: 1rem;
+        font-weight: 700;
+        font-size: 1.2rem;
+        color: var(--cocoa);
+      }
+      .summary-row.total .amount {
+        color: var(--rose);
+      }
+      .checkout-wa-btn {
+        width: 100%;
+        background: var(--green);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 1.1rem;
+        font-size: 1.1rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        margin-top: 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.6rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 6px 24px rgba(37, 211, 102, 0.3);
+      }
+      .checkout-wa-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(37, 211, 102, 0.4);
+      }
+      .about-hero {
+        background: linear-gradient(
+          135deg,
+          #080f20 0%,
+          #0f1b3d 60%,
+          #1a2d5a 100%
+        );
+        padding: 5rem 2rem;
+        text-align: center;
+        color: white;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+        position: relative;
+        overflow: hidden;
+      }
+      .about-hero::before {
+        content: "";
+        position: absolute;
+        inset: 0;
+        background: radial-gradient(
+          ellipse at 50% 80%,
+          rgba(201, 168, 76, 0.1) 0%,
+          transparent 60%
+        );
+        pointer-events: none;
+      }
+      .about-hero h1 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: clamp(2.5rem, 5vw, 3.8rem);
+        margin-top: 1rem;
+        margin-bottom: 1rem;
+        color: var(--gold-bright);
+        font-style: italic;
+      }
+      .about-hero p {
+        color: rgba(255, 255, 255, 0.75);
+        max-width: 540px;
+        margin: 0 auto;
+        font-size: 1.05rem;
+        line-height: 1.7;
+      }
+      .about-content {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 5rem 2rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: center;
+      }
+      .about-img {
+        width: 100%;
+        border-radius: 2rem;
+        object-fit: cover;
+        aspect-ratio: 4/3;
+        box-shadow: 0 20px 60px var(--shadow-cocoa);
+      }
+      .about-text h2 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 2.2rem;
+        color: var(--navy);
+        margin-bottom: 1.2rem;
+        font-style: italic;
+      }
+      .about-text p {
+        color: var(--text-mid);
+        line-height: 1.8;
+        margin-bottom: 1.2rem;
+      }
+      .values-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1.2rem;
+        max-width: 1100px;
+        margin: 0 auto 5rem;
+        padding: 0 2rem;
+      }
+      .value-card {
+        background: white;
+        border-radius: 1.5rem;
+        padding: 2rem;
+        text-align: center;
+        box-shadow: 0 4px 24px rgba(15, 27, 61, 0.08);
+        border: 1px solid rgba(201, 168, 76, 0.12);
+        transition: transform 0.3s;
+      }
+      .value-card:hover {
+        transform: translateY(-6px);
+      }
+      .value-icon {
+        font-size: 2.5rem;
+        margin-bottom: 1rem;
+      }
+      .value-card h3 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        color: var(--navy);
+        margin-bottom: 0.6rem;
+        font-style: italic;
+        font-size: 1.3rem;
+      }
+      .value-card p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        line-height: 1.6;
+      }
+      .contact-page {
+        max-width: 1100px;
+        margin: 0 auto;
+        padding: 4rem 2rem 6rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 4rem;
+        align-items: start;
+      }
+      .contact-info h1 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 2.8rem;
+        color: var(--navy);
+        margin-bottom: 1rem;
+        font-style: italic;
+      }
+      .contact-info p {
+        color: var(--text-mid);
+        line-height: 1.7;
+        margin-bottom: 2rem;
+      }
+      .contact-item {
+        display: flex;
+        align-items: flex-start;
+        gap: 1rem;
+        margin-bottom: 1.5rem;
+      }
+      .contact-icon {
+        width: 44px;
+        height: 44px;
+        border-radius: 50%;
+        background: var(--navy);
+        color: var(--gold-bright);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1.2rem;
+        flex-shrink: 0;
+      }
+      .contact-item-text h4 {
+        color: var(--navy);
+        font-weight: 600;
+        margin-bottom: 0.2rem;
+      }
+      .contact-item-text p {
+        color: var(--text-light);
+        font-size: 0.9rem;
+        margin: 0;
+      }
+      .wa-direct-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.7rem;
+        background: var(--green);
+        color: white;
+        padding: 1rem 2rem;
+        border-radius: 99px;
+        text-decoration: none;
+        font-weight: 700;
+        font-size: 1rem;
+        margin-top: 1.5rem;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 6px 24px rgba(37, 211, 102, 0.3);
+      }
+      .wa-direct-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(37, 211, 102, 0.4);
+      }
+      .contact-form-card {
+        background: white;
+        border-radius: 2rem;
+        padding: 2.5rem;
+        box-shadow: 0 8px 40px rgba(15, 27, 61, 0.1);
+        border: 1px solid rgba(201, 168, 76, 0.12);
+      }
+      .contact-form-card h2 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        color: var(--navy);
+        margin-bottom: 1.8rem;
+        font-style: italic;
+        font-size: 1.8rem;
+      }
+      .form-group {
+        margin-bottom: 1.4rem;
+      }
+      .form-group label {
+        display: block;
+        font-size: 0.85rem;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.04em;
+      }
+      .form-group input,
+      .form-group textarea,
+      .form-group select {
+        width: 100%;
+        padding: 0.85rem 1.2rem;
+        border-radius: 0.9rem;
+        border: 1.5px solid rgba(201, 168, 76, 0.25);
+        font-size: 0.95rem;
+        font-family: "DM Sans", sans-serif;
+        outline: none;
+        transition: border-color 0.2s, box-shadow 0.2s;
+        background: var(--gold-pale);
+      }
+      .form-group input:focus,
+      .form-group textarea:focus,
+      .form-group select:focus {
+        border-color: var(--gold);
+        box-shadow: 0 0 0 4px rgba(201, 168, 76, 0.12);
+        background: white;
+      }
+      .form-group textarea {
+        resize: vertical;
+        min-height: 110px;
+      }
+      .form-submit {
+        width: 100%;
+        background: var(--navy);
+        color: var(--gold-bright);
+        border: none;
+        border-radius: 99px;
+        padding: 1rem;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, box-shadow 0.2s;
+        box-shadow: 0 6px 24px rgba(15, 27, 61, 0.2);
+        letter-spacing: 0.02em;
+      }
+      .form-submit:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 10px 32px rgba(15, 27, 61, 0.3);
+        background: var(--navy-mid);
+      }
+      footer {
+        background: #080f20;
+        color: rgba(255, 255, 255, 0.65);
+        padding: 4rem 2rem 2rem;
+        border-top: 1px solid rgba(201, 168, 76, 0.2);
+      }
+      .footer-inner {
+        max-width: 1280px;
+        margin: 0 auto;
+        display: grid;
+        grid-template-columns: 1.5fr 1fr 1fr 1fr;
+        gap: 3rem;
+        margin-bottom: 3rem;
+      }
+      .footer-brand .logo-foot {
+        font-family: "Cormorant Garamond", "Dancing Script", cursive;
+        font-size: 2.2rem;
+        color: var(--gold-bright);
+        text-decoration: none;
+        display: block;
+        margin-bottom: 1rem;
+        font-style: italic;
+        font-weight: 600;
+      }
+      .footer-brand p {
+        font-size: 0.9rem;
+        line-height: 1.7;
+        max-width: 220px;
+      }
+      .footer-col h4 {
+        color: white;
+        font-weight: 700;
+        margin-bottom: 1.2rem;
+        font-size: 0.9rem;
+        letter-spacing: 0.08em;
+        text-transform: uppercase;
+      }
+      .footer-col ul {
+        list-style: none;
+      }
+      .footer-col li {
+        margin-bottom: 0.7rem;
+      }
+      .footer-col a {
+        color: rgba(255, 255, 255, 0.65);
+        text-decoration: none;
+        font-size: 0.9rem;
+        transition: color 0.2s;
+      }
+      .footer-col a:hover {
+        color: var(--gold-bright);
+      }
+      .footer-social {
+        display: flex;
+        gap: 0.8rem;
+        margin-top: 1rem;
+      }
+      .social-btn {
+        width: 38px;
+        height: 38px;
+        border-radius: 50%;
+        background: rgba(201, 168, 76, 0.12);
+        border: 1px solid rgba(201, 168, 76, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 1rem;
+        text-decoration: none;
+        transition: background 0.2s, transform 0.2s;
+      }
+      .social-btn:hover {
+        background: var(--gold);
+        transform: translateY(-3px);
+      }
+      .footer-bottom {
+        max-width: 1280px;
+        margin: 0 auto;
+        border-top: 1px solid rgba(255, 255, 255, 0.1);
+        padding-top: 1.5rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+        font-size: 0.85rem;
+      }
+      .footer-bottom .heart {
+        color: var(--gold-bright);
+      }
+      #order-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 500;
+        background: rgba(8, 15, 32, 0.7);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      #order-modal.open {
+        display: flex;
+      }
+      .modal-box {
+        background: var(--cream);
+        border-radius: 2rem;
+        max-width: 480px;
+        width: 100%;
+        padding: 0 0 2rem;
+        overflow: hidden;
+        box-shadow: 0 20px 80px rgba(8, 15, 32, 0.4);
+        border: 1px solid rgba(201, 168, 76, 0.15);
+        animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      @keyframes modalPop {
+        from {
+          transform: scale(0.85) translateY(20px);
+          opacity: 0;
+        }
+        to {
+          transform: scale(1) translateY(0);
+          opacity: 1;
+        }
+      }
+      .modal-header {
+        position: relative;
+      }
+      .modal-header img {
+        width: 100%;
+        height: 220px;
+        object-fit: cover;
+      }
+      .modal-close-btn {
+        position: absolute;
+        top: 12px;
+        right: 12px;
+        background: var(--navy);
+        border: none;
+        border-radius: 50%;
+        width: 36px;
+        height: 36px;
+        font-size: 1.2rem;
+        color: white;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: 0 2px 12px rgba(0, 0, 0, 0.3);
+        transition: transform 0.2s;
+      }
+      .modal-close-btn:hover {
+        transform: rotate(90deg);
+      }
+      .modal-body {
+        padding: 1.8rem 2rem 0;
+      }
+      .modal-cake-name {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 1.8rem;
+        color: var(--navy);
+        margin-bottom: 0.4rem;
+        font-style: italic;
+      }
+      .modal-cake-desc {
+        color: var(--text-light);
+        margin-bottom: 1rem;
+        font-size: 0.95rem;
+      }
+      .modal-price-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        background: var(--navy);
+        border-radius: 1rem;
+        padding: 0.8rem 1.2rem;
+        margin-bottom: 1.4rem;
+      }
+      .modal-price-label {
+        color: rgba(255, 255, 255, 0.65);
+        font-size: 0.9rem;
+      }
+      .modal-price-val {
+        color: var(--gold-bright);
+        font-size: 1.4rem;
+        font-weight: 700;
+        font-family: "Cormorant Garamond", serif;
+      }
+      .modal-note-label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--navy);
+        letter-spacing: 0.06em;
+        text-transform: uppercase;
+        margin-bottom: 0.5rem;
+      }
+      .modal-note {
+        width: 100%;
+        padding: 0.8rem 1rem;
+        border-radius: 0.9rem;
+        border: 1.5px solid rgba(201, 168, 76, 0.25);
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.92rem;
+        outline: none;
+        resize: none;
+        background: var(--gold-pale);
+        transition: border-color 0.2s;
+        margin-bottom: 1.4rem;
+      }
+      .modal-note:focus {
+        border-color: var(--gold);
+      }
+      .modal-btns {
+        display: flex;
+        gap: 0.8rem;
+      }
+      .modal-add-cart {
+        flex: 1;
+        background: var(--navy);
+        color: var(--gold-bright);
+        border: none;
+        border-radius: 99px;
+        padding: 0.85rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, background 0.2s;
+      }
+      .modal-add-cart:hover {
+        background: var(--navy-mid);
+        transform: scale(1.02);
+      }
+      .modal-wa-btn {
+        flex: 1.5;
+        background: var(--green);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.85rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+        transition: transform 0.2s;
+        text-decoration: none;
+      }
+      .modal-wa-btn:hover {
+        transform: scale(1.02);
+      }
+      .toast {
+        position: fixed;
+        bottom: 2rem;
+        left: 50%;
+        transform: translateX(-50%) translateY(100px);
+        background: var(--navy);
+        color: var(--gold-bright);
+        padding: 0.9rem 2rem;
+        border-radius: 99px;
+        font-weight: 600;
+        z-index: 1000;
+        transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1);
+        box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+        white-space: nowrap;
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+      #scroll-top {
+        position: fixed;
+        bottom: 2rem;
+        right: 2rem;
+        background: var(--gold);
+        color: var(--navy);
+        border: none;
+        border-radius: 50%;
+        width: 48px;
+        height: 48px;
+        font-size: 1.3rem;
+        cursor: pointer;
+        z-index: 200;
+        opacity: 0;
+        transform: scale(0);
+        transition: opacity 0.3s, transform 0.3s;
+        box-shadow: 0 4px 20px rgba(201, 168, 76, 0.4);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+      #scroll-top.visible {
+        opacity: 1;
+        transform: scale(1);
+      }
+      #scroll-top:hover {
+        background: var(--gold-bright);
+      }
+      #loc-banner {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        right: 0;
+        z-index: 90;
+        background: linear-gradient(
+          90deg,
+          var(--navy) 0%,
+          var(--navy-mid) 100%
+        );
+        border-bottom: 1px solid rgba(201, 168, 76, 0.25);
+        color: white;
+        padding: 0.7rem 1.5rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+        flex-wrap: wrap;
+        transform: translateY(-100%);
+        opacity: 0;
+        transition: transform 0.4s ease, opacity 0.4s ease;
+        box-shadow: 0 4px 20px rgba(8, 15, 32, 0.3);
+      }
+      #loc-banner.show {
+        transform: translateY(0);
+        opacity: 1;
+      }
+      #loc-banner.dismissed {
+        display: none;
+      }
+      .loc-banner-left {
+        display: flex;
+        align-items: center;
+        gap: 0.8rem;
+        font-size: 0.92rem;
+      }
+      .loc-banner-icon {
+        font-size: 1.3rem;
+      }
+      .loc-banner-text strong {
+        display: block;
+        font-size: 1rem;
+      }
+      .loc-banner-text small {
+        opacity: 0.8;
+        font-size: 0.8rem;
+      }
+      .loc-banner-actions {
+        display: flex;
+        gap: 0.6rem;
+        align-items: center;
+      }
+      .loc-allow-btn {
+        background: var(--green);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.45rem 1.1rem;
+        font-weight: 700;
+        font-size: 0.85rem;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s;
+      }
+      .loc-allow-btn:hover {
+        transform: scale(1.05);
+      }
+      .loc-dismiss-btn {
+        background: rgba(255, 255, 255, 0.15);
+        color: white;
+        border: none;
+        border-radius: 99px;
+        padding: 0.45rem 0.9rem;
+        cursor: pointer;
+        font-size: 0.82rem;
+        font-family: "DM Sans", sans-serif;
+      }
+      .loc-dismiss-btn:hover {
+        background: rgba(255, 255, 255, 0.25);
+      }
+      #loc-status-pill {
+        display: none;
+        align-items: center;
+        gap: 0.4rem;
+        background: rgba(201, 168, 76, 0.15);
+        color: var(--gold-bright);
+        border-radius: 99px;
+        padding: 0.3rem 0.8rem;
+        font-size: 0.8rem;
+        font-weight: 600;
+        cursor: pointer;
+        border: 1px solid rgba(201, 168, 76, 0.3);
+        transition: background 0.2s;
+      }
+      #loc-status-pill:hover {
+        background: rgba(201, 168, 76, 0.25);
+      }
+      #loc-status-pill.visible {
+        display: flex;
+      }
+      .loc-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+        background: var(--green);
+        animation: pulse-dot 1.5s infinite;
+      }
+      @keyframes pulse-dot {
+        0%,
+        100% {
+          opacity: 1;
+          transform: scale(1);
+        }
+        50% {
+          opacity: 0.5;
+          transform: scale(1.4);
+        }
+      }
+      #loc-modal {
+        display: none;
+        position: fixed;
+        inset: 0;
+        z-index: 600;
+        background: rgba(8, 15, 32, 0.7);
+        backdrop-filter: blur(8px);
+        align-items: center;
+        justify-content: center;
+        padding: 1rem;
+      }
+      #loc-modal.open {
+        display: flex;
+      }
+      .loc-modal-box {
+        background: white;
+        border-radius: 2rem;
+        max-width: 420px;
+        width: 100%;
+        overflow: hidden;
+        box-shadow: 0 20px 80px rgba(8, 15, 32, 0.4);
+        border: 1px solid rgba(201, 168, 76, 0.15);
+        animation: modalPop 0.3s cubic-bezier(0.34, 1.56, 0.64, 1) both;
+      }
+      .loc-modal-header {
+        background: linear-gradient(135deg, #080f20 0%, #1a2d5a 100%);
+        padding: 2.5rem 2rem;
+        text-align: center;
+        color: white;
+        position: relative;
+        border-bottom: 1px solid rgba(201, 168, 76, 0.2);
+      }
+      .loc-modal-header .loc-big-icon {
+        font-size: 3.5rem;
+        margin-bottom: 0.8rem;
+      }
+      .loc-modal-header h2 {
+        font-family: "Cormorant Garamond", "Playfair Display", serif;
+        font-size: 1.7rem;
+        margin-bottom: 0.4rem;
+        color: var(--gold-bright);
+        font-style: italic;
+      }
+      .loc-modal-header p {
+        opacity: 0.75;
+        font-size: 0.9rem;
+      }
+      .loc-modal-body {
+        padding: 1.8rem 2rem;
+      }
+      #loc-result-area {
+        margin-bottom: 1.4rem;
+      }
+      .loc-result-card {
+        background: var(--gold-pale);
+        border-radius: 1.2rem;
+        padding: 1.2rem;
+        display: flex;
+        gap: 1rem;
+        align-items: flex-start;
+        margin-bottom: 1rem;
+        border: 1px solid rgba(201, 168, 76, 0.2);
+      }
+      .loc-result-icon {
+        font-size: 1.8rem;
+        flex-shrink: 0;
+      }
+      .loc-result-info h4 {
+        color: var(--navy);
+        font-weight: 700;
+        margin-bottom: 0.2rem;
+      }
+      .loc-result-info p {
+        color: var(--text-mid);
+        font-size: 0.88rem;
+        line-height: 1.5;
+      }
+      .delivery-status {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.4rem;
+        padding: 0.3rem 0.9rem;
+        border-radius: 99px;
+        font-size: 0.8rem;
+        font-weight: 700;
+        margin-top: 0.5rem;
+      }
+      .delivery-status.available {
+        background: #d4f5e2;
+        color: #1a7a40;
+      }
+      .delivery-status.unavailable {
+        background: #fde8e8;
+        color: #c0392b;
+      }
+      .loc-loading {
+        text-align: center;
+        padding: 1.5rem;
+        color: var(--text-light);
+      }
+      .loc-spinner {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        border: 3px solid rgba(201, 168, 76, 0.2);
+        border-top-color: var(--gold);
+        animation: spin 0.8s linear infinite;
+        margin: 0 auto 0.8rem;
+      }
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+      .loc-error {
+        text-align: center;
+        padding: 1.2rem;
+        color: #c0392b;
+        font-size: 0.9rem;
+      }
+      .loc-manual-section {
+        margin-top: 0.5rem;
+      }
+      .loc-manual-section label {
+        display: block;
+        font-size: 0.82rem;
+        font-weight: 600;
+        color: var(--navy);
+        margin-bottom: 0.5rem;
+        letter-spacing: 0.04em;
+      }
+      .loc-manual-input-wrap {
+        display: flex;
+        gap: 0.6rem;
+      }
+      .loc-manual-input {
+        flex: 1;
+        padding: 0.8rem 1rem;
+        border-radius: 0.9rem;
+        border: 1.5px solid rgba(201, 168, 76, 0.25);
+        font-size: 0.92rem;
+        outline: none;
+        font-family: "DM Sans", sans-serif;
+        transition: border-color 0.2s;
+        background: var(--gold-pale);
+      }
+      .loc-manual-input:focus {
+        border-color: var(--gold);
+      }
+      .loc-search-btn {
+        background: var(--navy);
+        color: var(--gold-bright);
+        border: none;
+        border-radius: 0.9rem;
+        padding: 0.8rem 1rem;
+        cursor: pointer;
+        font-size: 1rem;
+        transition: transform 0.2s;
+      }
+      .loc-search-btn:hover {
+        transform: scale(1.05);
+      }
+      .loc-modal-footer {
+        padding: 0 2rem 2rem;
+        display: flex;
+        gap: 0.8rem;
+      }
+      .loc-get-btn {
+        flex: 1;
+        background: var(--navy);
+        color: var(--gold-bright);
+        border: none;
+        border-radius: 99px;
+        padding: 0.9rem;
+        font-weight: 700;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: transform 0.2s, background 0.2s;
+        font-size: 0.95rem;
+      }
+      .loc-get-btn:hover {
+        transform: scale(1.02);
+        background: var(--navy-mid);
+      }
+      .loc-close-btn {
+        background: var(--cream-dark);
+        color: var(--cocoa);
+        border: none;
+        border-radius: 99px;
+        padding: 0.9rem 1.4rem;
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        transition: background 0.2s;
+      }
+      .loc-close-btn:hover {
+        background: var(--gold-light);
+      }
+      .area-chips {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+        margin-bottom: 1rem;
+      }
+      .area-chip {
+        padding: 0.3rem 0.8rem;
+        border-radius: 99px;
+        font-size: 0.78rem;
+        font-weight: 600;
+        background: var(--cream-dark);
+        color: var(--cocoa);
+      }
+      .area-chip.served {
+        background: #d4f5e2;
+        color: #1a7a40;
+      }
+      .loc-cart-info {
+        background: var(--gold-pale);
+        border-radius: 1rem;
+        padding: 0.9rem 1.2rem;
+        margin-bottom: 1.2rem;
+        display: flex;
+        align-items: center;
+        gap: 0.7rem;
+        font-size: 0.9rem;
+        color: var(--navy);
+        border: 1px solid rgba(201, 168, 76, 0.2);
+      }
+      .loc-cart-info .loc-change-btn {
+        margin-left: auto;
+        background: none;
+        border: none;
+        color: var(--gold-dark);
+        font-weight: 600;
+        cursor: pointer;
+        font-family: "DM Sans", sans-serif;
+        font-size: 0.85rem;
+        text-decoration: underline;
+      }
+      @media (max-width: 900px) {
+        .hero {
+          grid-template-columns: 1fr;
+          text-align: center;
+        }
+        .hero p,
+        .btn-group {
+          max-width: 100%;
+          justify-content: center;
+        }
+        .hero-visual {
+          max-width: 400px;
+          margin: 0 auto;
+        }
+        .hero-badge {
+          left: 0;
+        }
+        .stats-row {
+          justify-content: center;
+        }
+        .featured-strip-inner {
+          grid-template-columns: 1fr;
+        }
+        .about-content {
+          grid-template-columns: 1fr;
+        }
+        .contact-page {
+          grid-template-columns: 1fr;
+        }
+        .values-grid {
+          grid-template-columns: 1fr;
+        }
+        .footer-inner {
+          grid-template-columns: 1fr 1fr;
+        }
+        .nav-links {
+          display: none;
+        }
+        .hamburger {
+          display: flex;
+        }
+      }
+      @media (max-width: 600px) {
+        .hero h1 {
+          font-size: 2.4rem;
+        }
+        .newsletter-form {
+          flex-direction: column;
+        }
+        .footer-inner {
+          grid-template-columns: 1fr;
+        }
+        .modal-btns {
+          flex-direction: column;
+        }
+        .footer-bottom {
+          justify-content: center;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- LOADER -->
+    <div id="loader">
+      <img
+        class="loader-logo"
+        src="data:image/png;base64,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wDkv7jtz+DRVWo6aorKqKlpYXzTyuDGMYNS4nkAF1/Huj3lNZK111rKOghPE6O6x3wC7psz2U4zjZFVSwurLhpxq5wC5v8AKOQUPI1PHpXO7/I3V4lk3xse9iuGuwzB6a2zge2zONRVkdkjgPd9AAPPVdCgj4DgvsUI7AryGHkuLyLpX2OyXsuoQVcVFH2CInkFeww+C+MbutA0V1SsceI46FaT1sqQQ+C93G3UFwt0tDcqSGrpZ2FssMrQ5rgewhXbN1rAe0q3mlWUZyi+qL2NTXV4ZDDpGbCJsQM2S4oyWpsRdvT0/wBJ9Jr2+LPHsXAl+n1UY5YnxTMbJG9pa9jhqHA8wQoSdJjZaMJvwvVmiPyDcJDuNH/s0vMxnw7R6jsXXaXqX4hduz7v3KzJxur9UeDjiIiuiGEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB9aC5wa0Ek8AAuo4DsguV4ijr73I630j+LY9PnXjy7PVZ3YJgcLoGZTeIBJvH/BRPHDh/mEfku2OcNFR6jqvYfbr5LPEwe4uufBrOPYVjVgjaKC2Q9Y3/NlG+8+pWxRk6BrRoO4L6GF51VxFFoRwXOWZNlr3nLcto1Qh4ij7DGryKLwXmGM6q+gj4clo6mes9UVFLUTNiibq4/gFk57TUUsfWO3XtHPd7F7colqiXfPivZR29ytd5eTVkWbRPDaKSoGnWU9u75jkPxU/Y5IJqdhheXNByOByKgvVMdRFuLRlLN2sGKKSYaqN1I5LD0hIHkFzlV8cqxcOxcIiKSaQiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIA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AIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAkH0QqsuZkFvJOnzMzR/UD+YUgWs3gWuAIPAg8io/9Duhe6XIbgQdwMhhB7yS5x/4R8VI2KHUjguP1mXTlNr8i7wlvStzQsx2TYflTXvqbcKOrd/7TSgMdr3kciuE5/sEyzH2SVloAvVC3VxMI0laPFvb6KX0MHLgr2CEgg9qwxtYup8S8oXYlc/K8M/NmaKSGV0U0b45GHRzXDQg9xC8Ke20jY/iWdQPkq6MUNy09ytpmhr9f4hycFEnaxsmynZ5Vl1wpzVWx7iIa6FpMbvB32T4FdLiahTkr6X5+Crux51Pyc/REU40BERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBF9a1z3BrWlxPIALMUGLZHXAGls1bIDyPVED8V42lyepN8GGRbhT7M82mGrbFOB/EQP1Vb/wBFWdacLHKfvt/usO9X/wAl/cy7c/g0lFup2WZ4P/8AHqg+Rb/dVafZLn87w0Y/OzXtc5oH5p3q/wDkv7jtz+DRVWo6aorKqKlpYXzTyuDGMYNS4nkAF1/Huj3lNZK111rKOghPE6O6x3wC7psz2U4zjZFVSwurLhpxq5wC5v8AKOQUPI1PHpXO7/I3V4lk3xse9iuGuwzB6a2zge2zONRVkdkjgPd9AAPPVdCgj4DgvsUI7AryGHkuLyLpX2OyXsuoQVcVFH2CInkFeww+C+MbutA0V1SsceI46FaT1sqQQ+C93G3UFwt0tDcqSGrpZ2FssMrQ5rgewhXbN1rAe0q3mlWUZyi+qL2NTXV4ZDDpGbCJsQM2S4oyWpsRdvT0/wBJ9Jr2+LPHsXAl+n1UY5YnxTMbJG9pa9jhqHA8wQoSdJjZaMJvwvVmiPyDcJDuNH/s0vMxnw7R6jsXXaXqX4hduz7v3KzJxur9UeDjiIiuiGEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB9aC5wa0Ek8AAuo4DsguV4ijr73I630j+LY9PnXjy7PVZ3YJgcLoGZTeIBJvH/BRPHDh/mEfku2OcNFR6jqvYfbr5LPEwe4uufBrOPYVjVgjaKC2Q9Y3/NlG+8+pWxRk6BrRoO4L6GF51VxFFoRwXOWZNlr3nLcto1Qh4ij7DGryKLwXmGM6q+gj4clo6mes9UVFLUTNiibq4/gFk57TUUsfWO3XtHPd7F7colqiXfPivZR29ytd5eTVkWbRPDaKSoGnWU9u75jkPxU/Y5IJqdhheXNByOByKgvVMdRFuLRlLN2sGKKSYaqN1I5LD0hIHkFzlV8cqxcOxcIiKSaQiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAkH0QqsuZkFvJOnzMzR/UD+YUgWs3gWuAIPAg8io/9Duhe6XIbgQdwMhhB7yS5x/4R8VI2KHUjguP1mXTlNr8i7wlvStzQsx2TYflTXvqbcKOrd/7TSgMdr3kciuE5/sEyzH2SVloAvVC3VxMI0laPFvb6KX0MHLgr2CEgg9qwxtYup8S8oXYlc/K8M/NmaKSGV0U0b45GHRzXDQg9xC8Ke20jY/iWdQPkq6MUNy09ytpmhr9f4hycFEnaxsmynZ5Vl1wpzVWx7iIa6FpMbvB32T4FdLiahTkr6X5+Crux51Pyc/REU40BERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBF9a1z3BrWlxPIALMUGLZHXAGls1bIDyPVED8V42lyepN8GGRbhT7M82mGrbFOB/EQP1Vb/wBFWdacLHKfvt/usO9X/wAl/cy7c/g0lFup2WZ4P/8AHqg+Rb/dVafZLn87w0Y/OzXtc5oH5p3q/wDkv7jtz+DRVWo6aorKqKlpYXzTyuDGMYNS4nkAF1/Huj3lNZK111rKOghPE6O6x3wC7psz2U4zjZFVSwurLhpxq5wC5v8AKOQUPI1PHpXO7/I3V4lk3xse9iuGuwzB6a2zge2zONRVkdkjgPd9AAPPVdCgj4DgvsUI7AryGHkuLyLpX2OyXsuoQVcVFH2CInkFeww+C+MbutA0V1SsceI46FaT1sqQQ+C93G3UFwt0tDcqSGrpZ2FssMrQ5rgewhXbN1rAe0q3mlWUZyi+qL2NTXV4ZDDpGbCJsQM2S4oyWpsRdvT0/wBJ9Jr2+LPHsXAl+n1UY5YnxTMbJG9pa9jhqHA8wQoSdJjZaMJvwvVmiPyDcJDuNH/s0vMxnw7R6jsXXaXqX4hduz7v3KzJxur9UeDjiIiuiGEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB9aC5wa0Ek8AAuo4DsguV4ijr73I630j+LY9PnXjy7PVZ3YJgcLoGZTeIBJvH/BRPHDh/mEfku2OcNFR6jqvYfbr5LPEwe4uufBrOPYVjVgjaKC2Q9Y3/NlG+8+pWxRk6BrRoO4L6GF51VxFFoRwXOWZNlr3nLcto1Qh4ij7DGryKLwXmGM6q+gj4clo6mes9UVFLUTNiibq4/gFk57TUUsfWO3XtHPd7F7colqiXfPivZR29ytd5eTVkWbRPDaKSoGnWU9u75jkPxU/Y5IJqdhheXNByOByKgvVMdRFuLRlLN2sGKKSYaqN1I5LD0hIHkFzlV8cqxcOxcIiKSaQiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAkH0QqsuZkFvJOnzMzR/UD+YUgWs3gWuAIPAg8io/9Duhe6XIbgQdwMhhB7yS5x/4R8VI2KHUjguP1mXTlNr8i7wlvStzQsx2TYflTXvqbcKOrd/7TSgMdr3kciuE5/sEyzH2SVloAvVC3VxMI0laPFvb6KX0MHLgr2CEgg9qwxtYup8S8oXYlc/K8M/NmaKSGV0U0b45GHRzXDQg9xC8Ke20jY/iWdQPkq6MUNy09ytpmhr9f4hycFEnaxsmynZ5Vl1wpzVWx7iIa6FpMbvB32T4FdLiahTkr6X5+Crux51Pyc/REU40BERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBF9a1z3BrWlxPIALMUGLZHXAGls1bIDyPVED8V42lyepN8GGRbhT7M82mGrbFOB/EQP1Vb/wBFWdacLHKfvt/usO9X/wAl/cy7c/g0lFup2WZ4P/8AHqg+Rb/dVafZLn87w0Y/OzXtc5oH5p3q/wDkv7jtz+DRVWo6aorKqKlpYXzTyuDGMYNS4nkAF1/Huj3lNZK111rKOghPE6O6x3wC7psz2U4zjZFVSwurLhpxq5wC5v8AKOQUPI1PHpXO7/I3V4lk3xse9iuGuwzB6a2zge2zONRVkdkjgPd9AAPPVdCgj4DgvsUI7AryGHkuLyLpX2OyXsuoQVcVFH2CInkFeww+C+MbutA0V1SsceI46FaT1sqQQ+C93G3UFwt0tDcqSGrpZ2FssMrQ5rgewhXbN1rAe0q3mlWUZyi+qL2NTXV4ZDDpGbCJsQM2S4oyWpsRdvT0/wBJ9Jr2+LPHsXAl+n1UY5YnxTMbJG9pa9jhqHA8wQoSdJjZaMJvwvVmiPyDcJDuNH/s0vMxnw7R6jsXXaXqX4hduz7v3KzJxur9UeDjiIiuiGEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREAREQBERAEREB9aC5wa0Ek8AAuo4DsguV4ijr73I630j+LY9PnXjy7PVZ3YJgcLoGZTeIBJvH/BRPHDh/mEfku2OcNFR6jqvYfbr5LPEwe4uufBrOPYVjVgjaKC2Q9Y3/NlG+8+pWxRk6BrRoO4L6GF51VxFFoRwXOWZNlr3nLcto1Qh4ij7DGryKLwXmGM6q+gj4clo6mes9UVFLUTNiibq4/gFk57TUUsfWO3XtHPd7F7colqiXfPivZR29ytd5eTVkWbRPDaKSoGnWU9u75jkPxU/Y5IJqdhheXNByOByKgvVMdRFuLRlLN2sGKKSYaqN1I5LD0hIHkFzlV8cqxcOxcIiKSaQiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiAIiIAiIgCIiA"
+        alt="Soufflé"
+      />
+      <div class="loader-bar"><div class="loader-fill"></div></div>
+      <div class="loader-text">Loading sweet indulgence…</div>
+    </div>
+
+    <!-- NAV -->
+    <nav id="navbar">
+      <div class="nav-inner">
+        <a href="#" class="logo" onclick="showPage('home'); return false;"
+          ><em>Soufflé</em></a
+        >
+        <ul class="nav-links">
+          <li>
+            <a
+              href="#"
+              onclick="showPage('home'); return false;"
+              class="nav-link active"
+              data-page="home"
+              >Home</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="showPage('menu'); return false;"
+              class="nav-link"
+              data-page="menu"
+              >Menu</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="showPage('about'); return false;"
+              class="nav-link"
+              data-page="about"
+              >About Us</a
+            >
+          </li>
+          <li>
+            <a
+              href="#"
+              onclick="showPage('contact'); return false;"
+              class="nav-link"
+              data-page="contact"
+              >Contact</a
+            >
+          </li>
+        </ul>
+        <div class="nav-actions">
+          <button
+            id="loc-status-pill"
+            onclick="openLocModal()"
+            title="Your location"
+          >
+            <div class="loc-dot"></div>
+            <span id="loc-pill-text">📍 Location</span>
+          </button>
+          <button class="cart-btn" onclick="showPage('cart')" title="Cart">
+            🛒<span class="cart-count" id="cart-count">0</span>
+          </button>
+          <button class="hamburger" id="hamburger" onclick="toggleMenu()">
+            <span></span><span></span><span></span>
+          </button>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Mobile Nav -->
+    <div class="mobile-nav" id="mobile-nav">
+      <a href="#" onclick="showPage('home');toggleMenu(); return false;"
+        >🏠 Home</a
+      >
+      <a href="#" onclick="showPage('menu');toggleMenu(); return false;"
+        >🎂 Menu</a
+      >
+      <a href="#" onclick="showPage('about');toggleMenu(); return false;"
+        >💛 About Us</a
+      >
+      <a href="#" onclick="showPage('contact');toggleMenu(); return false;"
+        >📞 Contact</a
+      >
+      <a href="#" onclick="showPage('cart');toggleMenu(); return false;"
+        >🛒 My Cart</a
+      >
+    </div>
+
+    <!-- Location Banner -->
+    <div id="loc-banner">
+      <div class="loc-banner-left">
+        <div class="loc-banner-icon">📍</div>
+        <div class="loc-banner-text">
+          <strong>Delivery available near you?</strong>
+          <small>Allow location to check delivery &amp; get accurate ETA</small>
+        </div>
+      </div>
+      <div class="loc-banner-actions">
+        <button class="loc-allow-btn" onclick="requestLocation()">
+          📍 Allow Location
+        </button>
+        <button class="loc-dismiss-btn" onclick="dismissBanner()">
+          Not now
+        </button>
+      </div>
+    </div>
+
+    <!-- Location Modal -->
+    <div id="loc-modal">
+      <div class="loc-modal-box">
+        <div class="loc-modal-header">
+          <div class="loc-big-icon">🗺️</div>
+          <h2>Check Delivery Area</h2>
+          <p>We deliver fresh cakes to your doorstep!</p>
+        </div>
+        <div class="loc-modal-body">
+          <div id="loc-result-area">
+            <div class="area-chips">
+              <span class="area-chip served">✓ Pune</span>
+              <span class="area-chip served">✓ Mumbai</span>
+              <span class="area-chip served">✓ Nashik</span>
+              <span class="area-chip served">✓ Nagpur</span>
+              <span class="area-chip">Nearby areas</span>
+            </div>
+          </div>
+          <div class="loc-manual-section">
+            <label>OR Enter Your Area / Pincode</label>
+            <div class="loc-manual-input-wrap">
+              <input
+                type="text"
+                class="loc-manual-input"
+                id="loc-manual-input"
+                placeholder="e.g. Baner, Pune or 411045"
+                onkeydown="if(event.key==='Enter') manualLocSearch()"
+              />
+              <button class="loc-search-btn" onclick="manualLocSearch()">
+                🔍
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="loc-modal-footer">
+          <button class="loc-get-btn" onclick="requestLocation()">
+            📍 Use My Current Location
+          </button>
+          <button class="loc-close-btn" onclick="closeLocModal()">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- HOME PAGE -->
+    <div class="page active" id="page-home">
+      <section class="hero">
+        <div class="hero-text">
+          <div class="hero-tag">✨ Artisanal Patisserie Since 2010</div>
+          <h1>Baked with <em>Heart,</em> Served with Love.</h1>
+          <p>
+            Indulge in our handcrafted confections made with the finest
+            ingredients. Every slice tells a story of passion and perfection.
+          </p>
+          <div class="btn-group">
+            <button class="btn-primary" onclick="showPage('menu')">
+              Explore Cakes 🎂
+            </button>
+            <button class="btn-secondary" onclick="showPage('about')">
+              Our Story
+            </button>
+          </div>
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-num">500+</span
+              ><span class="stat-label">Happy Customers</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">20+</span
+              ><span class="stat-label">Cake Flavours</span>
+            </div>
+            <div class="stat">
+              <span class="stat-num">14+</span
+              ><span class="stat-label">Years of Love</span>
+            </div>
+          </div>
+        </div>
+        <div class="hero-visual">
+          <div class="hero-img-wrap">
+            <img
+              src="https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=600&q=80"
+              alt="Beautiful cake"
+            />
+            <div class="hero-badge">
+              <div class="hero-badge-icon">⭐</div>
+              <div class="hero-badge-text">
+                Rated <strong>4.9/5</strong>by customers
+              </div>
+            </div>
+            <div class="hero-star">
+              <span>FRESH<br />DAILY</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="section">
+        <div class="section-label">Fresh From The Oven</div>
+        <h2 class="section-title">Our <em>Signature</em> Cakes</h2>
+        <div class="cats" id="home-cats">
+          <button class="cat-chip active" onclick="filterHome('all',this)">
+            All
+          </button>
+          <button class="cat-chip" onclick="filterHome('chocolate',this)">
+            Chocolate
+          </button>
+          <button class="cat-chip" onclick="filterHome('fruit',this)">
+            Fruit
+          </button>
+          <button class="cat-chip" onclick="filterHome('classic',this)">
+            Classic
+          </button>
+          <button class="cat-chip" onclick="filterHome('special',this)">
+            Special
+          </button>
+        </div>
+        <div class="product-grid" id="home-grid"></div>
+      </section>
+
+      <div class="featured-strip">
+        <div class="featured-strip-inner">
+          <div class="featured-strip-text">
+            <div class="section-label">Baker's Choice</div>
+            <h2 class="section-title">Made Fresh, <em>Every Day</em></h2>
+            <p>
+              We believe that the best cakes are made with fresh ingredients,
+              real butter, and a whole lot of love. Our bakers start at 4 AM
+              every morning so your cake is perfect.
+            </p>
+            <button class="btn-primary" onclick="showPage('contact')">
+              Order Custom Cake 💌
+            </button>
+          </div>
+          <div class="featured-img-grid">
+            <img
+              src="https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=300&q=80"
+              alt="Cake making"
+            />
+            <img
+              src="https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=300&q=80"
+              alt="Fresh baking"
+            />
+            <img
+              src="https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300&q=80"
+              alt="Decorating"
+            />
+            <img
+              src="https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=300&q=80"
+              alt="Custom cake"
+            />
+          </div>
+        </div>
+      </div>
+
+      <section class="testimonials-section">
+        <div class="testimonials-inner">
+          <div class="section-label">Happy Customers</div>
+          <h2 class="section-title" style="text-align: center">
+            What People <em>Say</em>
+          </h2>
+          <div class="testimonials-grid">
+            <div class="testi-card">
+              <div class="testi-stars">★★★★★</div>
+              <p class="testi-text">
+                The Red Velvet cake was absolutely divine! Ordered for my
+                daughter's birthday and everyone was amazed. Will definitely
+                order again!
+              </p>
+              <div class="testi-author">
+                <img
+                  class="testi-avatar"
+                  src="https://i.pravatar.cc/80?img=5"
+                  alt="Priya"
+                />
+                <div>
+                  <div class="testi-name">Priya Sharma</div>
+                  <div class="testi-role">Birthday Order</div>
+                </div>
+              </div>
+            </div>
+            <div class="testi-card">
+              <div class="testi-stars">★★★★★</div>
+              <p class="testi-text">
+                Best Black Forest in town! The cherries were fresh and the cream
+                was perfectly balanced. Delivery was super fast too. Loved it!
+              </p>
+              <div class="testi-author">
+                <img
+                  class="testi-avatar"
+                  src="https://i.pravatar.cc/80?img=12"
+                  alt="Rahul"
+                />
+                <div>
+                  <div class="testi-name">Rahul Verma</div>
+                  <div class="testi-role">Anniversary Cake</div>
+                </div>
+              </div>
+            </div>
+            <div class="testi-card">
+              <div class="testi-stars">★★★★★</div>
+              <p class="testi-text">
+                The custom cake they made for our office party was stunning!
+                Beautiful decoration, amazing taste. Everyone kept asking where
+                we got it from!
+              </p>
+              <div class="testi-author">
+                <img
+                  class="testi-avatar"
+                  src="https://i.pravatar.cc/80?img=20"
+                  alt="Meera"
+                />
+                <div>
+                  <div class="testi-name">Meera Patel</div>
+                  <div class="testi-role">Corporate Order</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="newsletter-section">
+        <div class="newsletter-inner">
+          <h2>Sweet Deals in Your Inbox 🍰</h2>
+          <p>
+            Subscribe for weekly special offers, new cake launches, and secret
+            recipes from our bakers!
+          </p>
+          <div class="newsletter-form">
+            <input
+              type="email"
+              placeholder="Your email address…"
+              id="nl-email"
+            />
+            <button onclick="subscribe()">Subscribe</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- MENU PAGE -->
+    <div class="page" id="page-menu">
+      <div class="menu-header">
+        <div class="section-label">Our Full Collection</div>
+        <h1>All Cakes &amp; Sweets</h1>
+        <div class="menu-search-bar">
+          <span class="search-icon">🔍</span>
+          <input
+            type="text"
+            id="menu-search"
+            placeholder="Search cakes…"
+            oninput="menuSearch(this.value)"
+          />
+        </div>
+      </div>
+      <div class="menu-body">
+        <div class="menu-filters" id="menu-filters">
+          <button class="filter-chip active" onclick="filterMenu('all',this)">
+            🎂 All
+          </button>
+          <button class="filter-chip" onclick="filterMenu('chocolate',this)">
+            🍫 Chocolate
+          </button>
+          <button class="filter-chip" onclick="filterMenu('fruit',this)">
+            🍓 Fruit
+          </button>
+          <button class="filter-chip" onclick="filterMenu('classic',this)">
+            🎀 Classic
+          </button>
+          <button class="filter-chip" onclick="filterMenu('special',this)">
+            ✨ Special
+          </button>
+        </div>
+        <div class="menu-grid" id="menu-grid"></div>
+      </div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div class="page" id="page-cart">
+      <div class="cart-page-inner">
+        <h1 class="cart-page-title">Your Cart 🛒</h1>
+        <p class="cart-page-sub">
+          Review your selections and order via WhatsApp
+        </p>
+        <div id="loc-cart-info-bar" class="loc-cart-info" style="display: none">
+          <span>📍</span>
+          <span id="loc-cart-text">Detecting location…</span>
+          <button class="loc-change-btn" onclick="openLocModal()">
+            Change
+          </button>
+        </div>
+        <div id="cart-empty" class="cart-empty-msg">
+          <div class="empty-icon">🛒</div>
+          <p>Your cart is empty!</p>
+          <button class="btn-primary" onclick="showPage('menu')">
+            Browse Cakes
+          </button>
+        </div>
+        <div id="cart-filled" style="display: none">
+          <div class="cart-items-list" id="cart-items-list"></div>
+          <div class="cart-summary">
+            <div class="summary-row">
+              <span>Subtotal</span><span id="summary-sub">₹0</span>
+            </div>
+            <div class="summary-row">
+              <span>Delivery</span
+              ><span style="color: var(--green)">FREE 🎉</span>
+            </div>
+            <div class="summary-row total">
+              <span>Total</span
+              ><span class="amount" id="summary-total">₹0</span>
+            </div>
+            <button class="checkout-wa-btn" onclick="checkoutWhatsApp()">
+              <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="16" fill="#25D366" />
+                <path
+                  d="M23.7 19.9c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.4-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.3-.6-.6-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .2.2 2 3.1 4.9 4.3.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"
+                  fill="#fff"
+                />
+                <path
+                  d="M16 4.5A11.5 11.5 0 0 0 6.2 22.1L4.5 27.5l5.6-1.7A11.5 11.5 0 1 0 16 4.5zm0 21a9.5 9.5 0 0 1-4.9-1.4l-.3-.2-3.3 1 1-3.2-.2-.3A9.5 9.5 0 1 1 16 25.5z"
+                  fill="#fff"
+                />
+              </svg>
+              Order on WhatsApp
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ABOUT PAGE -->
+    <div class="page" id="page-about">
+      <div class="about-hero">
+        <div class="section-label">Our Story</div>
+        <h1>Baked with Passion Since 2010</h1>
+        <p>
+          From a small home kitchen to the hearts of thousands, our journey has
+          been paved with flour, butter, and endless love.
+        </p>
+      </div>
+      <div class="about-content">
+        <img
+          class="about-img"
+          src="https://images.unsplash.com/photo-1556909114-44e3e9399a2b?w=600&q=80"
+          alt="Our bakery"
+        />
+        <div class="about-text">
+          <h2>A Sweet Beginning</h2>
+          <p>
+            Soufflé was born in 2010 from a simple dream: to bring happiness to
+            every celebration through the art of baking. What started as weekend
+            baking in a small kitchen has grown into a beloved bakery serving
+            over 500 happy families.
+          </p>
+          <p>
+            Our founder, a passionate home baker, believed that every cake
+            should tell a story. Using time-honored recipes passed down through
+            generations, combined with the finest fresh ingredients, we craft
+            cakes that not only look stunning but taste absolutely divine.
+          </p>
+          <p>
+            Every cake is made fresh to order — no preservatives, no shortcuts.
+            Just pure, honest baking made with heart.
+          </p>
+          <button class="btn-primary" onclick="showPage('contact')">
+            Order Your Cake 💌
+          </button>
+        </div>
+      </div>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="value-icon">🌿</div>
+          <h3>Fresh Ingredients</h3>
+          <p>
+            We source the finest local ingredients daily. No artificial
+            preservatives, ever.
+          </p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">❤️</div>
+          <h3>Made with Love</h3>
+          <p>Every cake is crafted by hand with meticulous attention.</p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">⚡</div>
+          <h3>Fast Delivery</h3>
+          <p>
+            Order by WhatsApp and get your cake delivered fresh to your door.
+          </p>
+        </div>
+        <div class="value-card">
+          <div class="value-icon">🎨</div>
+          <h3>Custom Designs</h3>
+          <p>Dream cake? We'll make it real. Share your vision with us.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTACT PAGE -->
+    <div class="page" id="page-contact">
+      <div class="contact-page">
+        <div class="contact-info">
+          <div class="section-label">Get In Touch</div>
+          <h1>Let's Talk<br />Sweet Things 🍰</h1>
+          <p>
+            Have a custom order in mind? The quickest way to reach us is
+            WhatsApp!
+          </p>
+          <div class="contact-item">
+            <div class="contact-icon">📞</div>
+            <div class="contact-item-text">
+              <h4>Phone / WhatsApp</h4>
+              <p>+91 88558 53480</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🕐</div>
+            <div class="contact-item-text">
+              <h4>Order Hours</h4>
+              <p>Mon – Sat: 9 AM – 8 PM<br />Sunday: 10 AM – 6 PM</p>
+            </div>
+          </div>
+          <div class="contact-item">
+            <div class="contact-icon">🚚</div>
+            <div class="contact-item-text">
+              <h4>Delivery</h4>
+              <p>
+                Free delivery within city limits<br />Same-day delivery
+                available
+              </p>
+            </div>
+          </div>
+          <a
+            class="wa-direct-btn"
+            href="https://wa.me/918855853480?text=Hello!%20I%20want%20to%20know%20more%20about%20your%20cakes%20🎂"
+            target="_blank"
+          >
+            <svg width="22" height="22" viewBox="0 0 32 32" fill="none">
+              <circle cx="16" cy="16" r="16" fill="#25D366" />
+              <path
+                d="M23.7 19.9c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.4-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.3-.6-.6-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .2.2 2 3.1 4.9 4.3.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"
+                fill="#fff"
+              />
+              <path
+                d="M16 4.5A11.5 11.5 0 0 0 6.2 22.1L4.5 27.5l5.6-1.7A11.5 11.5 0 1 0 16 4.5zm0 21a9.5 9.5 0 0 1-4.9-1.4l-.3-.2-3.3 1 1-3.2-.2-.3A9.5 9.5 0 1 1 16 25.5z"
+                fill="#fff"
+              />
+            </svg>
+            Chat on WhatsApp Now
+          </a>
+        </div>
+        <div class="contact-form-card">
+          <h2>Send us a Message</h2>
+          <div class="form-group">
+            <label>Your Name</label
+            ><input type="text" placeholder="Priya Sharma" id="cf-name" />
+          </div>
+          <div class="form-group">
+            <label>Phone / WhatsApp</label
+            ><input type="tel" placeholder="+91 98765 43210" id="cf-phone" />
+          </div>
+          <div class="form-group">
+            <label>Cake Type</label>
+            <select id="cf-cake">
+              <option value="">Select a cake…</option>
+              <option>Chocolate Cake</option>
+              <option>Black Forest</option>
+              <option>Red Velvet</option>
+              <option>Pineapple Cake</option>
+              <option>Butterscotch</option>
+              <option>Strawberry</option>
+              <option>Mango Delight</option>
+              <option>Custom Cake</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label>Your Message</label
+            ><textarea
+              id="cf-msg"
+              placeholder="Tell us about your order — occasion, size, delivery date…"
+            ></textarea>
+          </div>
+          <button class="form-submit" onclick="sendContactWA()">
+            Send via WhatsApp 💬
+          </button>
+        </div>
+      </div>
+
+      <!-- Map Section -->
+      <div style="max-width: 1100px; margin: 0 auto 4rem; padding: 0 2rem">
+        <div
+          style="
+            background: white;
+            border-radius: 2rem;
+            overflow: hidden;
+            box-shadow: 0 8px 40px rgba(15, 27, 61, 0.15);
+            border: 1px solid rgba(201, 168, 76, 0.15);
+          "
+        >
+          <div
+            style="
+              padding: 1.5rem 2rem;
+              border-bottom: 1px solid var(--gold-pale);
+              display: flex;
+              align-items: center;
+              gap: 1rem;
+              background: linear-gradient(
+                135deg,
+                var(--navy) 0%,
+                var(--navy-mid) 100%
+              );
+            "
+          >
+            <div style="font-size: 1.5rem">🗺️</div>
+            <div>
+              <div
+                style="
+                  font-family: 'Cormorant Garamond', serif;
+                  font-size: 1.3rem;
+                  color: var(--gold-bright);
+                  font-weight: 600;
+                  font-style: italic;
+                "
+              >
+                Find Us on Map
+              </div>
+              <div
+                style="color: rgba(255, 255, 255, 0.6); font-size: 0.85rem"
+                id="map-status-text"
+              >
+                Loading map…
+              </div>
+            </div>
+            <button
+              onclick="centerOnShop()"
+              style="
+                margin-left: auto;
+                background: var(--gold);
+                color: var(--navy);
+                border: none;
+                border-radius: 99px;
+                padding: 0.5rem 1.2rem;
+                font-weight: 700;
+                cursor: pointer;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 0.85rem;
+              "
+            >
+              📍 Our Shop
+            </button>
+            <button
+              onclick="showMyLocationOnMap()"
+              style="
+                background: rgba(255, 255, 255, 0.1);
+                color: white;
+                border: 1px solid rgba(255, 255, 255, 0.2);
+                border-radius: 99px;
+                padding: 0.5rem 1.2rem;
+                font-weight: 600;
+                cursor: pointer;
+                font-family: 'DM Sans', sans-serif;
+                font-size: 0.85rem;
+              "
+            >
+              🧭 My Location
+            </button>
+          </div>
+          <div
+            id="google-map"
+            style="
+              width: 100%;
+              height: 420px;
+              background: var(--cream-dark);
+              position: relative;
+            "
+          >
+            <div
+              id="map-placeholder"
+              style="
+                position: absolute;
+                inset: 0;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                text-align: center;
+                color: var(--text-light);
+              "
+            >
+              <div style="font-size: 3rem; margin-bottom: 1rem">🗺️</div>
+              <div
+                style="
+                  font-size: 1rem;
+                  margin-bottom: 0.5rem;
+                  color: var(--cocoa);
+                  font-weight: 600;
+                "
+              >
+                Map Loading…
+              </div>
+              <div style="font-size: 0.85rem">
+                Google Maps API key lagao full features ke liye
+              </div>
+              <a
+                href="https://maps.google.com/?q=19.790127,72.728582"
+                target="_blank"
+                style="
+                  display: inline-block;
+                  margin-top: 1rem;
+                  background: var(--rose);
+                  color: white;
+                  padding: 0.7rem 1.5rem;
+                  border-radius: 99px;
+                  text-decoration: none;
+                  font-weight: 600;
+                  font-size: 0.9rem;
+                "
+                >Open in Google Maps ↗</a
+              >
+            </div>
+          </div>
+          <div
+            id="distance-bar"
+            style="
+              display: none;
+              padding: 1.2rem 2rem;
+              background: var(--rose-pale);
+              border-top: 1px solid var(--rose-light);
+            "
+          >
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 0.5rem;
+                margin-bottom: 0.8rem;
+                font-size: 0.82rem;
+                color: var(--text-light);
+                font-weight: 600;
+                letter-spacing: 0.08em;
+                text-transform: uppercase;
+              "
+            >
+              📍 <span id="dist-text">Aapki location se hamari shop</span>
+            </div>
+            <div style="display: flex; gap: 1rem; flex-wrap: wrap">
+              <div
+                style="
+                  flex: 1;
+                  min-width: 100px;
+                  background: white;
+                  border-radius: 1rem;
+                  padding: 0.9rem 1.2rem;
+                  box-shadow: 0 2px 12px rgba(15, 27, 61, 0.08);
+                  text-align: center;
+                "
+              >
+                <div style="font-size: 1.6rem">🚗</div>
+                <div
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--text-light);
+                    margin: 0.2rem 0;
+                  "
+                >
+                  Car se
+                </div>
+                <div
+                  style="
+                    font-weight: 700;
+                    color: var(--rose);
+                    font-size: 1.1rem;
+                  "
+                  id="drive-time"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                style="
+                  flex: 1;
+                  min-width: 100px;
+                  background: white;
+                  border-radius: 1rem;
+                  padding: 0.9rem 1.2rem;
+                  box-shadow: 0 2px 12px rgba(15, 27, 61, 0.08);
+                  text-align: center;
+                "
+              >
+                <div style="font-size: 1.6rem">🚲</div>
+                <div
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--text-light);
+                    margin: 0.2rem 0;
+                  "
+                >
+                  Cycle se
+                </div>
+                <div
+                  style="
+                    font-weight: 700;
+                    color: var(--rose);
+                    font-size: 1.1rem;
+                  "
+                  id="cycle-time"
+                >
+                  —
+                </div>
+              </div>
+              <div
+                style="
+                  flex: 1;
+                  min-width: 100px;
+                  background: white;
+                  border-radius: 1rem;
+                  padding: 0.9rem 1.2rem;
+                  box-shadow: 0 2px 12px rgba(15, 27, 61, 0.08);
+                  text-align: center;
+                "
+              >
+                <div style="font-size: 1.6rem">🚶</div>
+                <div
+                  style="
+                    font-size: 0.75rem;
+                    color: var(--text-light);
+                    margin: 0.2rem 0;
+                  "
+                >
+                  Paidal
+                </div>
+                <div
+                  style="
+                    font-weight: 700;
+                    color: var(--rose);
+                    font-size: 1.1rem;
+                  "
+                  id="walk-time"
+                >
+                  —
+                </div>
+              </div>
+            </div>
+            <div style="display: flex; gap: 0.5rem; margin-top: 0.8rem">
+              <button
+                onclick="switchRoute('DRIVING')"
+                id="tab-car"
+                style="
+                  flex: 1;
+                  padding: 0.4rem;
+                  border-radius: 99px;
+                  border: 1.5px solid var(--rose);
+                  background: var(--rose);
+                  color: white;
+                  font-size: 0.8rem;
+                  font-weight: 600;
+                  cursor: pointer;
+                  font-family: 'DM Sans', sans-serif;
+                "
+              >
+                🚗 Car Route
+              </button>
+              <button
+                onclick="switchRoute('BICYCLING')"
+                id="tab-cycle"
+                style="
+                  flex: 1;
+                  padding: 0.4rem;
+                  border-radius: 99px;
+                  border: 1.5px solid var(--rose-light);
+                  background: white;
+                  color: var(--cocoa);
+                  font-size: 0.8rem;
+                  font-weight: 600;
+                  cursor: pointer;
+                  font-family: 'DM Sans', sans-serif;
+                "
+              >
+                🚲 Cycle Route
+              </button>
+              <button
+                onclick="switchRoute('WALKING')"
+                id="tab-walk"
+                style="
+                  flex: 1;
+                  padding: 0.4rem;
+                  border-radius: 99px;
+                  border: 1.5px solid var(--rose-light);
+                  background: white;
+                  color: var(--cocoa);
+                  font-size: 0.8rem;
+                  font-weight: 600;
+                  cursor: pointer;
+                  font-family: 'DM Sans', sans-serif;
+                "
+              >
+                🚶 Walk Route
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- FOOTER -->
+    <footer>
+      <div class="footer-inner">
+        <div class="footer-brand">
+          <a
+            class="logo-foot"
+            href="#"
+            onclick="showPage('home'); return false;"
+            ><em>Soufflé</em></a
+          >
+          <p>Crafting premium handmade cakes since 2010.</p>
+          <div class="footer-social">
+            <a
+              class="social-btn"
+              href="https://wa.me/918855853480"
+              target="_blank"
+              title="WhatsApp"
+              >💬</a
+            >
+            <a class="social-btn" href="#" title="Instagram">📸</a>
+            <a class="social-btn" href="#" title="Facebook">👤</a>
+          </div>
+        </div>
+        <div class="footer-col">
+          <h4>Menu</h4>
+          <ul>
+            <li>
+              <a href="#" onclick="showPage('menu'); return false;"
+                >All Cakes</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="filterMenu('chocolate',null);showPage('menu'); return false;"
+                >Chocolate Cakes</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="filterMenu('fruit',null);showPage('menu'); return false;"
+                >Fruit Cakes</a
+              >
+            </li>
+            <li>
+              <a
+                href="#"
+                onclick="filterMenu('special',null);showPage('menu'); return false;"
+                >Special Cakes</a
+              >
+            </li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Info</h4>
+          <ul>
+            <li>
+              <a href="#" onclick="showPage('about'); return false;"
+                >About Us</a
+              >
+            </li>
+            <li>
+              <a href="#" onclick="showPage('contact'); return false;"
+                >Contact</a
+              >
+            </li>
+            <li><a href="#">Delivery Info</a></li>
+            <li><a href="#">Custom Orders</a></li>
+          </ul>
+        </div>
+        <div class="footer-col">
+          <h4>Contact</h4>
+          <ul>
+            <li>
+              <a href="https://wa.me/918855853480" target="_blank"
+                >📱 +91 88558 53480</a
+              >
+            </li>
+            <li><a href="#">Mon–Sat: 9AM–8PM</a></li>
+            <li><a href="#">Free Home Delivery</a></li>
+            <li>
+              <a
+                href="https://wa.me/918855853480?text=I%20want%20a%20custom%20cake!"
+                target="_blank"
+                >Custom Cake Order</a
+              >
+            </li>
+          </ul>
+        </div>
+      </div>
+      <div class="footer-bottom">
+        <span
+          >© 2025 Soufflé. Made with <span class="heart">❤️</span> and lots of
+          sugar.</span
+        >
+        <span>Powered by WhatsApp Ordering</span>
+      </div>
+    </footer>
+
+    <!-- ORDER MODAL -->
+    <div id="order-modal">
+      <div class="modal-box">
+        <div class="modal-header">
+          <img id="m-img" src="" alt="" />
+          <button class="modal-close-btn" onclick="closeModal()">✕</button>
+        </div>
+        <div class="modal-body">
+          <h2 class="modal-cake-name" id="m-name"></h2>
+          <p class="modal-cake-desc" id="m-desc"></p>
+          <div class="modal-price-row">
+            <span class="modal-price-label">Price</span>
+            <span class="modal-price-val" id="m-price"></span>
+          </div>
+          <label class="modal-note-label"
+            >Special Instructions (optional)</label
+          >
+          <textarea
+            class="modal-note"
+            id="m-note"
+            rows="2"
+            placeholder="e.g. Eggless, less sweet, delivery date, custom message on cake…"
+          ></textarea>
+          <div class="modal-btns">
+            <button class="modal-add-cart" onclick="addToCartFromModal()">
+              🛒 Add to Cart
+            </button>
+            <a
+              class="modal-wa-btn"
+              id="m-wa-link"
+              href="#"
+              target="_blank"
+              onclick="closeModal()"
+            >
+              <svg width="18" height="18" viewBox="0 0 32 32" fill="none">
+                <circle cx="16" cy="16" r="16" fill="#25D366" />
+                <path
+                  d="M23.7 19.9c-.3-.2-1.8-.9-2.1-1-.3-.1-.5-.2-.7.2-.2.4-.8 1-1 1.2-.2.2-.4.2-.7.1-.3-.2-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6.1-.1.3-.3.4-.5.1-.1.2-.3.3-.5.1-.2 0-.4 0-.5-.1-.2-.7-1.7-1-2.3-.3-.6-.6-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4 0 1.4 1 2.8 1.2 3 .2.2 2 3.1 4.9 4.3.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2.1-1.4.3-.7.3-1.3.2-1.4-.1-.2-.3-.3-.6-.5z"
+                  fill="#fff"
+                />
+                <path
+                  d="M16 4.5A11.5 11.5 0 0 0 6.2 22.1L4.5 27.5l5.6-1.7A11.5 11.5 0 1 0 16 4.5zm0 21a9.5 9.5 0 0 1-4.9-1.4l-.3-.2-3.3 1 1-3.2-.2-.3A9.5 9.5 0 1 1 16 25.5z"
+                  fill="#fff"
+                />
+              </svg>
+              Order on WhatsApp
+            </a>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+    <button
+      id="scroll-top"
+      onclick="window.scrollTo({top:0,behavior:'smooth'})"
+    >
+      ↑
+    </button>
+
+    <script>
+      // ─── DATA ─────────────────────────────────────────────────────────
+      const WA = "918855853480";
+
+      const CAKES = [
+        {
+          id: 1,
+          name: "Chocolate Dream",
+          cat: "chocolate",
+          price: 800,
+          desc: "Rich dark chocolate layers with glossy ganache drip and Belgian cocoa cream.",
+          stars: 4.9,
+          reviews: 142,
+          img: "https://images.unsplash.com/photo-1578985545062-69928b1d9587?w=400&q=80",
+          badge: "Best Seller 🔥",
+        },
+        {
+          id: 2,
+          name: "Black Forest",
+          cat: "classic",
+          price: 750,
+          desc: "Classic German cake with layers of moist chocolate, fresh cherries and whipped cream.",
+          stars: 4.8,
+          reviews: 98,
+          img: "https://images.unsplash.com/photo-1565958011703-44f9829ba187?w=400&q=80",
+          badge: "",
+        },
+        {
+          id: 3,
+          name: "Red Velvet",
+          cat: "classic",
+          price: 900,
+          desc: "Velvety smooth red cake with tangy cream cheese frosting. A timeless favourite.",
+          stars: 4.9,
+          reviews: 201,
+          img: "https://images.unsplash.com/photo-1535141192574-5d4897c12636?w=400&q=80",
+          badge: "Fan Favourite ❤️",
+        },
+        {
+          id: 4,
+          name: "Pineapple Delight",
+          cat: "fruit",
+          price: 650,
+          desc: "Light, tropical sponge soaked in pineapple syrup topped with fresh fruit slices.",
+          stars: 4.7,
+          reviews: 67,
+          img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80",
+          badge: "",
+        },
+        {
+          id: 5,
+          name: "Butterscotch Bliss",
+          cat: "special",
+          price: 700,
+          desc: "Crunchy butterscotch bits layered through silky caramel cream and butter sponge.",
+          stars: 4.8,
+          reviews: 115,
+          img: "https://images.unsplash.com/photo-1563729784474-d77dbb933a9e?w=400&q=80",
+          badge: "",
+        },
+        {
+          id: 6,
+          name: "Strawberry Romance",
+          cat: "fruit",
+          price: 850,
+          desc: "Fresh strawberry slices layered with light vanilla cream and strawberry compote.",
+          stars: 4.9,
+          reviews: 183,
+          img: "https://images.unsplash.com/photo-1488477181946-6428a0291777?w=400&q=80",
+          badge: "New ✨",
+        },
+        {
+          id: 7,
+          name: "Mango Tango",
+          cat: "fruit",
+          price: 780,
+          desc: "Seasonal alphonso mango mousse cake with mango mirror glaze. Pure summer joy!",
+          stars: 4.8,
+          reviews: 94,
+          img: "https://images.unsplash.com/photo-1621303837174-89787a7d4729?w=400&q=80",
+          badge: "Seasonal 🥭",
+        },
+        {
+          id: 8,
+          name: "Chocolate Truffle",
+          cat: "chocolate",
+          price: 950,
+          desc: "Intense dark chocolate truffle with rum-soaked layers and cocoa dusting.",
+          stars: 5.0,
+          reviews: 76,
+          img: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?w=400&q=80",
+          badge: "Premium 👑",
+        },
+        {
+          id: 9,
+          name: "Vanilla Cloud",
+          cat: "classic",
+          price: 600,
+          desc: "Soft vanilla bean sponge with whipped cream and delicate vanilla bean custard filling.",
+          stars: 4.6,
+          reviews: 54,
+          img: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&q=80",
+          badge: "",
+        },
+        {
+          id: 10,
+          name: "Rainbow Surprise",
+          cat: "special",
+          price: 1100,
+          desc: "A showstopping rainbow-layered cake bursting with colour and vanilla flavour.",
+          stars: 4.9,
+          reviews: 133,
+          img: "https://images.unsplash.com/photo-1558618666-fcd25c85cd64?w=400&q=80",
+          badge: "Party Hit 🎉",
+        },
+        {
+          id: 11,
+          name: "Coffee Caramel",
+          cat: "special",
+          price: 880,
+          desc: "Espresso-soaked layers with salted caramel buttercream. A grown-up treat.",
+          stars: 4.7,
+          reviews: 88,
+          img: "https://images.unsplash.com/photo-1571877227200-a0d98ea607e9?w=400&q=80",
+          badge: "",
+        },
+        {
+          id: 12,
+          name: "Lemon Zest",
+          cat: "fruit",
+          price: 720,
+          desc: "Bright and tangy lemon curd between layers of light lemon sponge with cream cheese.",
+          stars: 4.8,
+          reviews: 62,
+          img: "https://images.unsplash.com/photo-1464349095431-e9a21285b5f3?w=400&q=80",
+          badge: "",
+        },
+      ];
+
+      // ─── STATE ────────────────────────────────────────────────────────
+      var cart = [];
+      var currentCake = null;
+      var wishlist = new Set();
+      var currentMenuFilter = "all";
+      var currentMenuSearch = "";
+      var userLocation = null;
+      var userLocForCheckout = null;
+      var bannerShown = false;
+
+      // ─── LOADER ───────────────────────────────────────────────────────
+      window.addEventListener("load", function () {
+        setTimeout(function () {
+          document.getElementById("loader").classList.add("hidden");
+        }, 1900);
+        renderHomeGrid(CAKES);
+        renderMenuGrid(CAKES);
+        // Show banner after 3 seconds
+        setTimeout(function () {
+          if (!userLocation && !bannerShown) {
+            document.getElementById("loc-banner").classList.add("show");
+            bannerShown = true;
+          }
+        }, 3000);
+      });
+
+      // ─── NAV ──────────────────────────────────────────────────────────
+      function showPage(page) {
+        document.querySelectorAll(".page").forEach(function (p) {
+          p.classList.remove("active");
+        });
+        document.getElementById("page-" + page).classList.add("active");
+        document.querySelectorAll(".nav-link").forEach(function (a) {
+          a.classList.toggle("active", a.dataset.page === page);
+        });
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        if (page === "cart") {
+          renderCart();
+          // Update cart location bar when switching to cart
+          if (userLocation) {
+            updateCartLocationBar(userLocation, isAreaServed(userLocation));
+          }
+        }
+      }
+
+      function toggleMenu() {
+        var h = document.getElementById("hamburger");
+        var m = document.getElementById("mobile-nav");
+        h.classList.toggle("open");
+        m.classList.toggle("open");
+      }
+
+      window.addEventListener("scroll", function () {
+        document
+          .getElementById("navbar")
+          .classList.toggle("scrolled", window.scrollY > 30);
+        document
+          .getElementById("scroll-top")
+          .classList.toggle("visible", window.scrollY > 400);
+      });
+
+      // ─── CARD HTML ────────────────────────────────────────────────────
+      function cardHTML(c) {
+        var stars =
+          "★".repeat(Math.floor(c.stars)) + (c.stars % 1 >= 0.5 ? "½" : "");
+        return (
+          '<div class="product-card" data-cat="' +
+          c.cat +
+          '" data-id="' +
+          c.id +
+          '">' +
+          '<div class="card-img-wrap">' +
+          '<img src="' +
+          c.img +
+          '" alt="' +
+          c.name +
+          '" loading="lazy"/>' +
+          '<div class="card-price">₹' +
+          c.price +
+          "</div>" +
+          '<button class="card-wishlist ' +
+          (wishlist.has(c.id) ? "liked" : "") +
+          '" onclick="toggleWish(' +
+          c.id +
+          ',this)" title="Wishlist">' +
+          (wishlist.has(c.id) ? "❤️" : "🤍") +
+          "</button>" +
+          (c.badge
+            ? '<div style="position:absolute;bottom:10px;left:10px;background:var(--gold);color:white;padding:.25rem .7rem;border-radius:99px;font-size:.75rem;font-weight:700">' +
+              c.badge +
+              "</div>"
+            : "") +
+          "</div>" +
+          '<div class="card-body">' +
+          '<div class="card-category">' +
+          c.cat +
+          "</div>" +
+          '<div class="card-name">' +
+          c.name +
+          "</div>" +
+          '<div class="card-desc">' +
+          c.desc +
+          "</div>" +
+          '<div class="card-stars">' +
+          stars +
+          " <span>" +
+          c.stars +
+          " (" +
+          c.reviews +
+          " reviews)</span></div>" +
+          '<div class="card-actions">' +
+          '<button class="add-cart-btn" onclick="quickAddCart(' +
+          c.id +
+          ')">🛒 Add to Cart</button>' +
+          '<button class="order-now-btn" onclick="openModal(' +
+          c.id +
+          ')" title="Order on WhatsApp">💬</button>' +
+          "</div></div></div>"
+        );
+      }
+
+      // ─── HOME GRID ────────────────────────────────────────────────────
+      function renderHomeGrid(data) {
+        document.getElementById("home-grid").innerHTML = data
+          .slice(0, 6)
+          .map(cardHTML)
+          .join("");
+      }
+      function filterHome(cat, btn) {
+        document.querySelectorAll("#home-cats .cat-chip").forEach(function (b) {
+          b.classList.remove("active");
+        });
+        if (btn) btn.classList.add("active");
+        renderHomeGrid(
+          cat === "all"
+            ? CAKES
+            : CAKES.filter(function (c) {
+                return c.cat === cat;
+              })
+        );
+      }
+
+      // ─── MENU GRID ────────────────────────────────────────────────────
+      function renderMenuGrid(data) {
+        var g = document.getElementById("menu-grid");
+        if (!data.length) {
+          g.innerHTML =
+            '<div class="no-results">😔 No cakes found. Try a different search!</div>';
+          return;
+        }
+        g.innerHTML = data.map(cardHTML).join("");
+      }
+      function filterMenu(cat, btn) {
+        currentMenuFilter = cat;
+        if (btn) {
+          document
+            .querySelectorAll("#menu-filters .filter-chip")
+            .forEach(function (b) {
+              b.classList.remove("active");
+            });
+          btn.classList.add("active");
+        } else {
+          document
+            .querySelectorAll("#menu-filters .filter-chip")
+            .forEach(function (b) {
+              b.classList.toggle(
+                "active",
+                b.textContent.toLowerCase().includes(cat) ||
+                  (cat === "all" && b.textContent.includes("All"))
+              );
+            });
+        }
+        applyMenuFilters();
+      }
+      function menuSearch(val) {
+        currentMenuSearch = val.toLowerCase();
+        applyMenuFilters();
+      }
+      function applyMenuFilters() {
+        var data = CAKES;
+        if (currentMenuFilter !== "all")
+          data = data.filter(function (c) {
+            return c.cat === currentMenuFilter;
+          });
+        if (currentMenuSearch)
+          data = data.filter(function (c) {
+            return (
+              c.name.toLowerCase().includes(currentMenuSearch) ||
+              c.desc.toLowerCase().includes(currentMenuSearch)
+            );
+          });
+        renderMenuGrid(data);
+      }
+
+      // ─── WISHLIST ─────────────────────────────────────────────────────
+      function toggleWish(id, btn) {
+        if (wishlist.has(id)) {
+          wishlist.delete(id);
+          btn.textContent = "🤍";
+          btn.classList.remove("liked");
+          showToast("Removed from wishlist");
+        } else {
+          wishlist.add(id);
+          btn.textContent = "❤️";
+          btn.classList.add("liked");
+          showToast("Added to wishlist ❤️");
+        }
+      }
+
+      // ─── CART ─────────────────────────────────────────────────────────
+      function quickAddCart(id) {
+        var cake = CAKES.find(function (c) {
+          return c.id === id;
+        });
+        addToCart(cake, "");
+        showToast(cake.name + " added to cart! 🛒");
+      }
+      function addToCart(cake, note) {
+        var existing = cart.find(function (i) {
+          return i.id === cake.id && i.note === note;
+        });
+        if (existing) {
+          existing.qty++;
+        } else {
+          cart.push(Object.assign({}, cake, { qty: 1, note: note }));
+        }
+        updateCartCount();
+      }
+      function updateCartCount() {
+        var total = cart.reduce(function (s, i) {
+          return s + i.qty;
+        }, 0);
+        var el = document.getElementById("cart-count");
+        el.textContent = total;
+        el.classList.toggle("visible", total > 0);
+      }
+      function renderCart() {
+        var list = document.getElementById("cart-items-list");
+        var empty = document.getElementById("cart-empty");
+        var filled = document.getElementById("cart-filled");
+        if (!cart.length) {
+          empty.style.display = "block";
+          filled.style.display = "none";
+          return;
+        }
+        empty.style.display = "none";
+        filled.style.display = "block";
+        list.innerHTML = cart
+          .map(function (item, idx) {
+            return (
+              '<div class="cart-item">' +
+              '<img src="' +
+              item.img +
+              '" alt="' +
+              item.name +
+              '"/>' +
+              '<div class="cart-item-info">' +
+              '<div class="cart-item-name">' +
+              item.name +
+              "</div>" +
+              '<div class="cart-item-price">₹' +
+              item.price +
+              " each</div>" +
+              (item.note
+                ? '<div style="font-size:.8rem;color:var(--text-light);margin-top:.3rem">📝 ' +
+                  item.note +
+                  "</div>"
+                : "") +
+              '<div class="cart-item-qty">' +
+              '<button class="qty-btn" onclick="changeQty(' +
+              idx +
+              ',-1)">−</button>' +
+              '<span class="qty-num">' +
+              item.qty +
+              "</span>" +
+              '<button class="qty-btn" onclick="changeQty(' +
+              idx +
+              ',1)">+</button>' +
+              "</div></div>" +
+              '<div style="font-weight:700;color:var(--cocoa);min-width:60px;text-align:right">₹' +
+              item.price * item.qty +
+              "</div>" +
+              '<button class="cart-item-remove" onclick="removeFromCart(' +
+              idx +
+              ')">🗑️</button>' +
+              "</div>"
+            );
+          })
+          .join("");
+        var sub = cart.reduce(function (s, i) {
+          return s + i.price * i.qty;
+        }, 0);
+        document.getElementById("summary-sub").textContent = "₹" + sub;
+        document.getElementById("summary-total").textContent = "₹" + sub;
+      }
+      function changeQty(idx, delta) {
+        cart[idx].qty += delta;
+        if (cart[idx].qty <= 0) cart.splice(idx, 1);
+        updateCartCount();
+        renderCart();
+      }
+      function removeFromCart(idx) {
+        var name = cart[idx].name;
+        cart.splice(idx, 1);
+        updateCartCount();
+        renderCart();
+        showToast(name + " removed");
+      }
+      function checkoutWhatsApp() {
+        if (!cart.length) return;
+        var msg = "🎂 *Soufflé — New Order!*\n\n";
+        if (userLocForCheckout) {
+          var l = userLocForCheckout;
+          msg +=
+            "📍 *Delivery Location:* " +
+            l.display +
+            (l.state ? ", " + l.state : "") +
+            (l.postcode ? " - " + l.postcode : "") +
+            "\n\n";
+        }
+        msg += "*Order Details:*\n";
+        cart.forEach(function (item) {
+          msg +=
+            "• " +
+            item.name +
+            " × " +
+            item.qty +
+            " = ₹" +
+            item.price * item.qty;
+          if (item.note) msg += "\n  📝 Note: " + item.note;
+          msg += "\n";
+        });
+        var total = cart.reduce(function (s, i) {
+          return s + i.price * i.qty;
+        }, 0);
+        msg +=
+          "\n*Total: ₹" + total + "*\n\nPlease confirm my order. Thank you! 🙏";
+        window.open(
+          "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg),
+          "_blank"
+        );
+      }
+
+      // ─── ORDER MODAL ─────────────────────────────────────────────────
+      function openModal(id) {
+        currentCake = CAKES.find(function (c) {
+          return c.id === id;
+        });
+        document.getElementById("m-img").src = currentCake.img;
+        document.getElementById("m-img").alt = currentCake.name;
+        document.getElementById("m-name").textContent = currentCake.name;
+        document.getElementById("m-desc").textContent = currentCake.desc;
+        document.getElementById("m-price").textContent =
+          "₹" + currentCake.price;
+        document.getElementById("m-note").value = "";
+        updateModalLink();
+        document.getElementById("order-modal").classList.add("open");
+        document.body.style.overflow = "hidden";
+      }
+      function closeModal() {
+        document.getElementById("order-modal").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+      function updateModalLink() {
+        if (!currentCake) return;
+        var note = document.getElementById("m-note").value.trim();
+        var msg =
+          "🎂 *Soufflé — Order Request*\n\n*Cake:* " +
+          currentCake.name +
+          "\n*Price:* ₹" +
+          currentCake.price +
+          "\n*Description:* " +
+          currentCake.desc;
+        if (note) msg += "\n\n📝 *Special Instructions:* " + note;
+        msg += "\n\nPlease confirm this order. Thank you! 🙏";
+        document.getElementById("m-wa-link").href =
+          "https://wa.me/" + WA + "?text=" + encodeURIComponent(msg);
+      }
+      function addToCartFromModal() {
+        var note = document.getElementById("m-note").value.trim();
+        addToCart(currentCake, note);
+        closeModal();
+        showToast(currentCake.name + " added to cart! 🛒");
+      }
+      document
+        .getElementById("m-note")
+        .addEventListener("input", updateModalLink);
+      document
+        .getElementById("order-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeModal();
+        });
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape") closeModal();
+      });
+
+      // ─── CONTACT ─────────────────────────────────────────────────────
+      function sendContactWA() {
+        var name = document.getElementById("cf-name").value.trim();
+        var phone = document.getElementById("cf-phone").value.trim();
+        var cake = document.getElementById("cf-cake").value;
+        var msg = document.getElementById("cf-msg").value.trim();
+        if (!name) {
+          showToast("Please enter your name");
+          return;
+        }
+        var wa = "💌 *New Message — Soufflé*\n\n*Name:* " + name;
+        if (phone) wa += "\n*Phone:* " + phone;
+        if (cake) wa += "\n*Cake Interest:* " + cake;
+        if (msg) wa += "\n\n*Message:* " + msg;
+        window.open(
+          "https://wa.me/" + WA + "?text=" + encodeURIComponent(wa),
+          "_blank"
+        );
+      }
+
+      // ─── NEWSLETTER ──────────────────────────────────────────────────
+      function subscribe() {
+        var email = document.getElementById("nl-email").value.trim();
+        if (!email || !email.includes("@")) {
+          showToast("Please enter a valid email");
+          return;
+        }
+        showToast("Subscribed! Sweet deals coming soon 🎉");
+        document.getElementById("nl-email").value = "";
+      }
+
+      // ─── TOAST ───────────────────────────────────────────────────────
+      var toastTimer;
+      function showToast(msg) {
+        var t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+          t.classList.remove("show");
+        }, 2800);
+      }
+
+      // ════════════════════════════════════════════════════════════════
+      // LOCATION SYSTEM — FIXED
+      // All location functions are defined here with no overrides.
+      // ════════════════════════════════════════════════════════════════
+
+      var SERVED_AREAS = [
+        "pune",
+        "mumbai",
+        "nashik",
+        "nagpur",
+        "pimpri",
+        "chinchwad",
+        "aurangabad",
+        "solapur",
+        "kolhapur",
+        "navi mumbai",
+        "thane",
+        "vasai",
+        "virar",
+        "411",
+        "412",
+        "413",
+        "414",
+        "415",
+        "416",
+        "400",
+        "401",
+        "402",
+        "421",
+      ];
+
+      function isAreaServed(loc) {
+        var searchStr = (
+          (loc.city || "") +
+          " " +
+          (loc.state || "") +
+          " " +
+          (loc.postcode || "") +
+          " " +
+          (loc.display || "")
+        ).toLowerCase();
+        return SERVED_AREAS.some(function (area) {
+          return searchStr.includes(area);
+        });
+      }
+
+      function dismissBanner() {
+        var b = document.getElementById("loc-banner");
+        b.classList.remove("show");
+        setTimeout(function () {
+          b.classList.add("dismissed");
+        }, 400);
+      }
+
+      function openLocModal() {
+        document.getElementById("loc-modal").classList.add("open");
+        document.body.style.overflow = "hidden";
+        if (userLocation) showLocResult(userLocation);
+      }
+
+      function closeLocModal() {
+        document.getElementById("loc-modal").classList.remove("open");
+        document.body.style.overflow = "";
+      }
+
+      // Single unified function for requesting GPS location
+      function requestLocation() {
+        if (!navigator.geolocation) {
+          showLocError(
+            "Browser location support nahi karta. Area manually enter karein."
+          );
+          return;
+        }
+        showLocLoading();
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            var lat = pos.coords.latitude;
+            var lng = pos.coords.longitude;
+            // Show on map if available
+            if (typeof googleMap !== "undefined" && googleMap) {
+              showUserOnMapAndRoute(lat, lng);
+            }
+            // Always use OpenStreetMap Nominatim for reverse geocoding
+            // (Google Geocoding REST API causes CORS errors in browser - banned)
+            fetch(
+              "https://nominatim.openstreetmap.org/reverse?lat=" +
+                lat +
+                "&lon=" +
+                lng +
+                "&format=json&addressdetails=1",
+              {
+                headers: { "Accept-Language": "en" },
+              }
+            )
+              .then(function (r) {
+                return r.json();
+              })
+              .then(function (data) {
+                var addr = data.address || {};
+                var city =
+                  addr.city ||
+                  addr.town ||
+                  addr.village ||
+                  addr.county ||
+                  "Area";
+                var state = addr.state || "";
+                var postcode = addr.postcode || "";
+                var display =
+                  addr.suburb || addr.neighbourhood || addr.village || city;
+                var loc = {
+                  city: city,
+                  state: state,
+                  postcode: postcode,
+                  display: display,
+                  lat: lat,
+                  lon: lng,
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+              })
+              .catch(function () {
+                // Even if geocoding fails, still show coordinates
+                var loc = {
+                  city: "Your Location",
+                  state: "",
+                  postcode: "",
+                  display: lat.toFixed(3) + ", " + lng.toFixed(3),
+                  lat: lat,
+                  lon: lng,
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+              });
+          },
+          function (err) {
+            var msg = "Location access denied.";
+            if (err.code === 1)
+              msg =
+                "Location permission denied. Browser settings mein allow karein, ya neeche manually enter karein.";
+            if (err.code === 2)
+              msg = "Location unavailable. Manually apna area enter karein.";
+            if (err.code === 3) msg = "Location timeout. Dobara try karein.";
+            showLocError(msg);
+          },
+          { timeout: 10000, enableHighAccuracy: true }
+        );
+      }
+
+      function manualLocSearch() {
+        var val = document.getElementById("loc-manual-input").value.trim();
+        if (!val) return;
+        showLocLoading();
+
+        if (API_READY && typeof google !== "undefined" && google.maps) {
+          // Google Geocoder JS library - already loaded, no CORS issue
+          var geocoder = new google.maps.Geocoder();
+          geocoder.geocode(
+            { address: val + " India" },
+            function (results, status) {
+              if (status === "OK" && results.length > 0) {
+                var r = results[0];
+                var comps = r.address_components || [];
+                var city =
+                  (
+                    comps.find(function (c) {
+                      return c.types.includes("locality");
+                    }) || {}
+                  ).long_name || val;
+                var state =
+                  (
+                    comps.find(function (c) {
+                      return c.types.includes("administrative_area_level_1");
+                    }) || {}
+                  ).long_name || "";
+                var pin =
+                  (
+                    comps.find(function (c) {
+                      return c.types.includes("postal_code");
+                    }) || {}
+                  ).long_name || "";
+                var subloc =
+                  (
+                    comps.find(function (c) {
+                      return c.types.includes("sublocality_level_1");
+                    }) || {}
+                  ).long_name || city;
+                var lat = r.geometry.location.lat();
+                var lng = r.geometry.location.lng();
+                var loc = {
+                  city: city,
+                  state: state,
+                  postcode: pin,
+                  display: subloc,
+                  lat: lat,
+                  lon: lng,
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+                if (googleMap) showUserOnMapAndRoute(lat, lng);
+              } else {
+                var loc = {
+                  city: val,
+                  state: "",
+                  postcode: val,
+                  display: val,
+                  lat: null,
+                  lon: null,
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+              }
+            }
+          );
+        } else {
+          // OpenStreetMap Nominatim fallback
+          fetch(
+            "https://nominatim.openstreetmap.org/search?q=" +
+              encodeURIComponent(val + " India") +
+              "&format=json&limit=1&addressdetails=1",
+            {
+              headers: { "Accept-Language": "en" },
+            }
+          )
+            .then(function (r) {
+              return r.json();
+            })
+            .then(function (data) {
+              if (data && data.length > 0) {
+                var d = data[0];
+                var addr = d.address || {};
+                var city =
+                  addr.city ||
+                  addr.town ||
+                  addr.village ||
+                  d.display_name.split(",")[0].trim();
+                var state = addr.state || "";
+                var postcode = addr.postcode || "";
+                var display = addr.suburb || addr.neighbourhood || city;
+                var loc = {
+                  city: city,
+                  state: state,
+                  postcode: postcode,
+                  display: display,
+                  lat: parseFloat(d.lat),
+                  lon: parseFloat(d.lon),
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+              } else {
+                var loc = {
+                  city: val,
+                  state: "",
+                  postcode: val,
+                  display: val,
+                  lat: null,
+                  lon: null,
+                };
+                userLocation = loc;
+                userLocForCheckout = loc;
+                processLocation(loc);
+              }
+            })
+            .catch(function () {
+              var loc = {
+                city: val,
+                state: "",
+                postcode: val,
+                display: val,
+                lat: null,
+                lon: null,
+              };
+              userLocation = loc;
+              userLocForCheckout = loc;
+              processLocation(loc);
+            });
+        }
+      }
+
+      // Central function: called after we have a location object
+      function processLocation(loc) {
+        showLocResult(loc);
+        updateNavPill(loc);
+        updateCartLocationBar(loc, isAreaServed(loc));
+        dismissBanner();
+      }
+
+      function showLocResult(loc) {
+        var served = isAreaServed(loc);
+        var resultArea = document.getElementById("loc-result-area");
+        if (!resultArea) return;
+        resultArea.innerHTML =
+          '<div class="loc-result-card">' +
+          '<div class="loc-result-icon">' +
+          (served ? "🎉" : "😔") +
+          "</div>" +
+          '<div class="loc-result-info">' +
+          "<h4>📍 " +
+          loc.display +
+          (loc.state ? ", " + loc.state : "") +
+          "</h4>" +
+          (loc.postcode
+            ? '<p style="color:var(--text-light);font-size:.82rem">Pincode: ' +
+              loc.postcode +
+              "</p>"
+            : "") +
+          '<p style="margin-top:.4rem">' +
+          (served
+            ? "Aapke area mein delivery available hai! 🚚 Fresh cake aapke door tak pahunchayenge."
+            : "Abhi hum aapke area mein deliver nahi karte. Lekin WhatsApp pe contact karein — hum try karenge!") +
+          "</p>" +
+          '<div class="delivery-status ' +
+          (served ? "available" : "unavailable") +
+          '">' +
+          (served ? "✅ Delivery Available" : "❌ Area Not Served Yet") +
+          "</div>" +
+          (served
+            ? '<p style="margin-top:.6rem;font-size:.82rem;color:var(--text-light)">⏱️ Estimated delivery: <strong>2-4 hours</strong></p>'
+            : "") +
+          "</div></div>" +
+          (!served
+            ? "<a href=\"https://wa.me/918855853480?text=Hello!%20I'm%20from%20" +
+              encodeURIComponent(loc.display) +
+              '.%20Can%20you%20deliver%20to%20my%20area%3F%20📍" target="_blank" style="display:flex;align-items:center;gap:.5rem;background:var(--green);color:white;padding:.8rem 1.2rem;border-radius:99px;text-decoration:none;font-weight:700;font-size:.9rem;justify-content:center;margin-top:.5rem">💬 Request Delivery in My Area</a>'
+            : "");
+      }
+
+      function showLocLoading() {
+        var el = document.getElementById("loc-result-area");
+        if (el)
+          el.innerHTML =
+            '<div class="loc-loading"><div class="loc-spinner"></div><p>Location dhundh rahe hain…</p></div>';
+      }
+
+      function showLocError(msg) {
+        var el = document.getElementById("loc-result-area");
+        if (el) el.innerHTML = '<div class="loc-error">⚠️ ' + msg + "</div>";
+      }
+
+      function updateNavPill(loc) {
+        var pill = document.getElementById("loc-status-pill");
+        if (pill) {
+          pill.classList.add("visible");
+          document.getElementById("loc-pill-text").textContent =
+            "📍 " + loc.display.split(",")[0];
+        }
+      }
+
+      function updateCartLocationBar(loc, served) {
+        var bar = document.getElementById("loc-cart-info-bar");
+        var text = document.getElementById("loc-cart-text");
+        if (bar && text && loc) {
+          bar.style.display = "flex";
+          text.innerHTML = served
+            ? "<strong>" + loc.display + "</strong> — ✅ Delivery Available"
+            : "<strong>" +
+              loc.display +
+              "</strong> — ❌ Area not served (WhatsApp karein)";
+          bar.style.borderLeft = served
+            ? "3px solid var(--green)"
+            : "3px solid #c0392b";
+        }
+      }
+
+      // Close loc modal on backdrop click
+      document
+        .getElementById("loc-modal")
+        .addEventListener("click", function (e) {
+          if (e.target === this) closeLocModal();
+        });
+
+      // ════════════════════════════════════════════════════════════════
+      // GOOGLE MAPS
+      // ════════════════════════════════════════════════════════════════
+
+      var SHOP_LOCATION = { lat: 19.790127, lng: 72.728582 };
+      var SHOP_NAME = "✨ Soufflé";
+      var SHOP_ADDRESS = "145, Tarapur MIDC, Boisar, 401506, Maharashtra";
+
+      var googleMap = null,
+        shopMarker = null,
+        userMapMarker = null;
+      var directionsService = null,
+        directionsRenderer = null;
+      var lastUserLat = null,
+        lastUserLng = null;
+
+      function initGoogleMap() {
+        googleMap = new google.maps.Map(document.getElementById("google-map"), {
+          center: SHOP_LOCATION,
+          zoom: 14,
+          mapTypeControl: false,
+          streetViewControl: false,
+          styles: [
+            { elementType: "geometry", stylers: [{ color: "#f8f5ee" }] },
+            {
+              elementType: "labels.text.fill",
+              stylers: [{ color: "#0f1b3d" }],
+            },
+            {
+              featureType: "road",
+              elementType: "geometry",
+              stylers: [{ color: "#e8e0cc" }],
+            },
+            {
+              featureType: "water",
+              elementType: "geometry",
+              stylers: [{ color: "#b3cff5" }],
+            },
+            {
+              featureType: "poi.park",
+              elementType: "geometry",
+              stylers: [{ color: "#d8eacc" }],
+            },
+          ],
+        });
+
+        shopMarker = new google.maps.Marker({
+          position: SHOP_LOCATION,
+          map: googleMap,
+          title: SHOP_NAME,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 22,
+            fillColor: "#c9a84c",
+            fillOpacity: 1,
+            strokeColor: "#0f1b3d",
+            strokeWeight: 3,
+          },
+          animation: google.maps.Animation.DROP,
+        });
+
+        var infoWindow = new google.maps.InfoWindow({
+          content:
+            "<div style=\"font-family:'DM Sans',sans-serif;padding:.6rem;max-width:210px;background:#0f1b3d;border-radius:10px;\">" +
+            '<div style="font-size:1.5rem;text-align:center">🎂</div>' +
+            "<div style=\"font-weight:700;color:#e4c46a;font-size:1rem;text-align:center;font-family:'Georgia',serif;font-style:italic;\">" +
+            SHOP_NAME +
+            "</div>" +
+            '<div style="font-size:.78rem;color:rgba(255,255,255,0.65);text-align:center;margin-top:.2rem">' +
+            SHOP_ADDRESS +
+            "</div>" +
+            '<a href="https://wa.me/918855853480" target="_blank" style="display:block;margin-top:.7rem;background:#25D366;color:white;padding:.4rem;border-radius:99px;text-align:center;text-decoration:none;font-size:.82rem;font-weight:700">💬 Order on WhatsApp</a>' +
+            "</div>",
+        });
+        shopMarker.addListener("click", function () {
+          infoWindow.open(googleMap, shopMarker);
+        });
+        infoWindow.open(googleMap, shopMarker);
+
+        directionsService = new google.maps.DirectionsService();
+        directionsRenderer = new google.maps.DirectionsRenderer({
+          suppressMarkers: true,
+          polylineOptions: { strokeColor: "#c9a84c", strokeWeight: 5 },
+        });
+        directionsRenderer.setMap(googleMap);
+      }
+
+      function initPlacesAutocomplete() {
+        var input = document.getElementById("loc-manual-input");
+        if (!input) return;
+        var ac = new google.maps.places.Autocomplete(input, {
+          componentRestrictions: { country: "in" },
+          types: ["geocode"],
+        });
+        ac.addListener("place_changed", function () {
+          var place = ac.getPlace();
+          if (!place.geometry) return;
+          var lat = place.geometry.location.lat();
+          var lng = place.geometry.location.lng();
+          var comps = place.address_components || [];
+          var city =
+            (
+              comps.find(function (c) {
+                return c.types.includes("locality");
+              }) || {}
+            ).long_name || place.name;
+          var state =
+            (
+              comps.find(function (c) {
+                return c.types.includes("administrative_area_level_1");
+              }) || {}
+            ).long_name || "";
+          var pin =
+            (
+              comps.find(function (c) {
+                return c.types.includes("postal_code");
+              }) || {}
+            ).long_name || "";
+          var display =
+            (
+              comps.find(function (c) {
+                return c.types.includes("sublocality_level_1");
+              }) || {}
+            ).long_name || city;
+          var loc = {
+            city: city,
+            state: state,
+            postcode: pin,
+            display: display,
+            lat: lat,
+            lon: lng,
+          };
+          userLocation = loc;
+          userLocForCheckout = loc;
+          processLocation(loc);
+          showUserOnMapAndRoute(lat, lng);
+        });
+      }
+
+      function showUserOnMapAndRoute(lat, lng) {
+        if (!googleMap) return;
+        lastUserLat = lat;
+        lastUserLng = lng;
+        if (userMapMarker) userMapMarker.setMap(null);
+        userMapMarker = new google.maps.Marker({
+          position: { lat: lat, lng: lng },
+          map: googleMap,
+          icon: {
+            path: google.maps.SymbolPath.CIRCLE,
+            scale: 10,
+            fillColor: "#4285F4",
+            fillOpacity: 1,
+            strokeColor: "#fff",
+            strokeWeight: 3,
+          },
+        });
+        var bounds = new google.maps.LatLngBounds();
+        bounds.extend(SHOP_LOCATION);
+        bounds.extend({ lat: lat, lng: lng });
+        googleMap.fitBounds(bounds, { padding: 60 });
+
+        fetchAndShowRoute(lat, lng, google.maps.TravelMode.DRIVING, true);
+
+        var modes = [
+          { mode: google.maps.TravelMode.DRIVING, id: "drive-time" },
+          { mode: google.maps.TravelMode.BICYCLING, id: "cycle-time" },
+          { mode: google.maps.TravelMode.WALKING, id: "walk-time" },
+        ];
+        modes.forEach(function (m) {
+          directionsService.route(
+            {
+              origin: { lat: lat, lng: lng },
+              destination: SHOP_LOCATION,
+              travelMode: m.mode,
+            },
+            function (result, status) {
+              if (status === "OK") {
+                var leg = result.routes[0].legs[0];
+                document.getElementById(m.id).textContent = leg.duration.text;
+                if (m.mode === google.maps.TravelMode.DRIVING) {
+                  var bar = document.getElementById("distance-bar");
+                  if (bar) bar.style.display = "block";
+                  document.getElementById("dist-text").textContent =
+                    "📍 Distance: " + leg.distance.text;
+                }
+              } else {
+                document.getElementById(m.id).textContent = "N/A";
+              }
+            }
+          );
+        });
+      }
+
+      function fetchAndShowRoute(lat, lng, travelMode) {
+        if (!directionsService) return;
+        directionsService.route(
+          {
+            origin: { lat: lat, lng: lng },
+            destination: SHOP_LOCATION,
+            travelMode: travelMode,
+          },
+          function (result, status) {
+            if (status === "OK") directionsRenderer.setDirections(result);
+          }
+        );
+      }
+
+      function switchRoute(modeStr) {
+        if (!lastUserLat || !lastUserLng || !directionsService) return;
+        var modeMap = {
+          DRIVING: google.maps.TravelMode.DRIVING,
+          BICYCLING: google.maps.TravelMode.BICYCLING,
+          WALKING: google.maps.TravelMode.WALKING,
+        };
+        fetchAndShowRoute(lastUserLat, lastUserLng, modeMap[modeStr]);
+        ["tab-car", "tab-cycle", "tab-walk"].forEach(function (id) {
+          var el = document.getElementById(id);
+          el.style.background = "white";
+          el.style.color = "var(--navy)";
+          el.style.borderColor = "rgba(201,168,76,0.3)";
+        });
+        var activeTab =
+          modeStr === "DRIVING"
+            ? "tab-car"
+            : modeStr === "BICYCLING"
+            ? "tab-cycle"
+            : "tab-walk";
+        var activeEl = document.getElementById(activeTab);
+        activeEl.style.background = "var(--navy)";
+        activeEl.style.color = "var(--gold-bright)";
+        activeEl.style.borderColor = "var(--navy)";
+      }
+
+      function centerOnShop() {
+        if (!googleMap) {
+          showToast("Map loading…");
+          return;
+        }
+        googleMap.setCenter(SHOP_LOCATION);
+        googleMap.setZoom(15);
+        shopMarker.setAnimation(google.maps.Animation.BOUNCE);
+        setTimeout(function () {
+          shopMarker.setAnimation(null);
+        }, 1500);
+      }
+
+      function showMyLocationOnMap() {
+        if (!navigator.geolocation) {
+          showToast("Location support nahi hai");
+          return;
+        }
+        navigator.geolocation.getCurrentPosition(
+          function (pos) {
+            showUserOnMapAndRoute(pos.coords.latitude, pos.coords.longitude);
+            showToast("Aapki location map pe aa gayi! 📍");
+          },
+          function () {
+            showToast("Location access denied");
+          }
+        );
+      }
+
+      // Fallback: OpenStreetMap iframe when no API key
+      if (!API_READY) {
+        window.addEventListener("load", function () {
+          var mapDiv = document.getElementById("google-map");
+          if (!mapDiv) return;
+          mapDiv.innerHTML =
+            '<iframe src="https://www.openstreetmap.org/export/embed.html?bbox=72.70,19.77,72.75,19.81&layer=mapnik&marker=19.790127,72.728582" style="width:100%;height:100%;border:none;" title="Shop Location"></iframe>';
+          var st = document.getElementById("map-status-text");
+          if (st)
+            st.innerHTML =
+              "⚠️ Free Map (OpenStreetMap). <strong>Google Maps API key lagao</strong> full features ke liye!";
+          var ph = document.getElementById("map-placeholder");
+          if (ph) ph.style.display = "none";
+        });
+      }
+    </script>
+  </body>
+</html>
